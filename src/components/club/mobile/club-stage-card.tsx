@@ -22,6 +22,8 @@ import { cn } from '@/lib/utils';
  * It renders only what it is given. A stage that must not reveal the winner is
  * simply not handed one.
  */
+const actionClass = 'flex min-h-12 w-full items-center justify-center rounded-full bg-ember px-5 text-[0.9375rem] font-medium text-inverse focus-visible:outline-2 focus-visible:outline-ember focus-visible:outline-offset-2';
+
 export function ClubStageCardView({
   card,
   picks = [],
@@ -189,12 +191,18 @@ export function ClubStageCardView({
 
         {card.action ? (
           <Press className="mt-5">
-            <Link
-              href={card.action.href}
-              className="flex min-h-12 w-full items-center justify-center rounded-full bg-ember px-5 text-[0.9375rem] font-medium text-inverse focus-visible:outline-2 focus-visible:outline-ember focus-visible:outline-offset-2"
-            >
-              {card.action.label}
-            </Link>
+            {card.action.href.includes('#') ? (
+              <a
+                href={card.action.href.slice(card.action.href.indexOf('#'))}
+                className={actionClass}
+              >
+                {card.action.label}
+              </a>
+            ) : (
+              <Link href={card.action.href} className={actionClass}>
+                {card.action.label}
+              </Link>
+            )}
           </Press>
         ) : null}
 

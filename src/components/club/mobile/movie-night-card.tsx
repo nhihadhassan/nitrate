@@ -137,7 +137,7 @@ export function MovieNightCard({
         <Link
           href={calendarHref}
           aria-label="Add to calendar"
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm hover:border-ember/60 focus-visible:outline-2 focus-visible:outline-ember focus-visible:outline-offset-2"
+          className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm hover:border-ember/60 focus-visible:outline-2 focus-visible:outline-ember focus-visible:outline-offset-2"
         >
           <CalendarIcon className="h-4 w-4" />
         </Link>
@@ -151,7 +151,7 @@ export function MovieNightCard({
           passedAction ? (
             <Link
               href={passedAction.href}
-              className="flex min-h-12 w-full items-center justify-center rounded-full bg-ember px-5 text-[0.9375rem] font-medium text-white focus-visible:outline-2 focus-visible:outline-ember focus-visible:outline-offset-2"
+              className="flex min-h-12 w-full items-center justify-center rounded-full bg-ember px-5 text-[0.9375rem] font-medium text-inverse focus-visible:outline-2 focus-visible:outline-ember focus-visible:outline-offset-2"
             >
               {passedAction.label}
             </Link>

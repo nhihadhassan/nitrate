@@ -68,6 +68,29 @@ describe('club stage card', () => {
     expect(result.action?.label).toBe('See the picks');
   });
 
+  it('sends a mobile voter to the shared ballot', () => {
+    const result = card({
+      ...viewBase,
+      isAdmin: false,
+      roundStatus: 'voting_open',
+      roundMode: 'vote',
+      state: state('decide', 'Cast your vote'),
+    });
+    expect(result.action).toEqual({ label: 'Vote', href: '/club/velvet#club-ballot' });
+  });
+
+  it('sends an ordinary member to the open date poll', () => {
+    const result = card({
+      ...viewBase,
+      isAdmin: false,
+      roundStatus: 'winner_selected',
+      roundMode: 'vote',
+      hasOpenDatePoll: true,
+      state: state('reveal', 'Mark your availability'),
+    });
+    expect(result.action).toEqual({ label: 'Mark your availability', href: '/club/velvet#club-schedule' });
+  });
+
   it('sends a ready wheel straight to the reveal route', () => {
     const result = card({
       ...viewBase,

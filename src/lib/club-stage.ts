@@ -58,15 +58,6 @@ const RSVP_LABEL: Record<'going' | 'maybe' | 'cant', string> = {
   cant: 'Can’t',
 };
 
-/**
- * Anchors into the mobile tree specifically. The desktop dashboard has its own
- * `#club-decision` / `#club-schedule` sections and both trees are in the DOM at
- * once, so the phone needs ids of its own — linking to the desktop ones lands
- * on an element that is `display: none` at this width and nothing happens.
- */
-const DECISION_ANCHOR = 'club-decision-m';
-const SCHEDULE_ANCHOR = 'club-schedule-m';
-
 export function resolveClubStageCard(input: ClubStageInput): ClubStageCard {
   const club = `/club/${input.clubSlug}`;
   const selection = input.selectionLabel ?? 'Current selection';
@@ -147,9 +138,9 @@ export function resolveClubStageCard(input: ClubStageInput): ClubStageCard {
       return {
         kind: 'vote',
         label: selection,
-        headline: `${input.pickCount} ${input.pickCount === 1 ? 'pick' : 'picks'}`,
-        meta: null,
-        action: { label: 'Vote', href: `${club}#${DECISION_ANCHOR}` },
+        headline: input.view.actionLabel ? 'Time to vote' : 'Your vote is in',
+        meta: `${input.pickCount} ${input.pickCount === 1 ? 'pick' : 'picks'}`,
+        action: { label: input.view.actionLabel ? 'Vote' : 'View ballot', href: `${club}#club-ballot` },
         waitingOn: null,
       };
 
@@ -160,7 +151,10 @@ export function resolveClubStageCard(input: ClubStageInput): ClubStageCard {
         headline: input.movieTitle ?? 'The film is chosen',
         meta: null,
         action: input.view.actionLabel
-          ? { label: 'Plan movie night', href: `${club}#${SCHEDULE_ANCHOR}` }
+          ? {
+              label: input.view.actionLabel === 'Choose a date' ? 'Plan movie night' : input.view.actionLabel,
+              href: `${club}#club-schedule`,
+            }
           : null,
         waitingOn: input.view.actionLabel ? null : 'An admin is picking the date',
       };
@@ -215,7 +209,7 @@ export function resolveClubStageCard(input: ClubStageInput): ClubStageCard {
         action: input.view.actionLabel
           ? {
               label: input.view.actionLabel === 'Add a movie idea' ? 'Add a movie idea' : 'Start picking',
-              href: input.view.actionLabel === 'Add a movie idea' ? `${club}/queue` : `${club}#${DECISION_ANCHOR}`,
+              href: input.view.actionLabel === 'Add a movie idea' ? `${club}/queue` : `${club}#club-decision`,
             }
           : null,
         waitingOn: null,

@@ -126,11 +126,10 @@ export function RsvpSegmented({
                   'relative flex min-h-11 w-full items-center justify-center rounded-full text-sm font-medium transition-colors',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember',
                   overlay && !selected && 'border border-line',
-                  selected
-                    ? overlay
-                      ? 'text-white'
-                      : 'text-canvas'
-                    : 'text-muted hover:text-text',
+                  !selected && 'text-muted hover:text-text',
+                  selected && option.value === 'going' && (overlay ? 'text-inverse' : 'text-on-rsvp-going'),
+                  selected && option.value === 'maybe' && !overlay && 'text-on-rsvp-maybe',
+                  selected && (option.value === 'cant' || (option.value === 'maybe' && overlay)) && 'text-text',
                 )}
               >
                 {selected ? (
@@ -145,20 +144,14 @@ export function RsvpSegmented({
                           ? 'bg-ember'
                           : 'bg-surface-strong'
                         : option.value === 'going'
-                          ? 'bg-jade'
+                          ? 'bg-rsvp-going'
                           : option.value === 'maybe'
                             ? 'bg-amber'
                             : 'bg-surface-strong',
                     )}
                   />
                 ) : null}
-                <span
-                  className={cn(
-                    'relative flex items-center gap-1.5',
-                    option.value === 'cant' && selected && 'text-text',
-                    overlay && selected && option.value !== 'going' && 'text-text',
-                  )}
-                >
+                <span className="relative flex items-center gap-1.5">
                   {option.icon}
                   {option.label}
                 </span>

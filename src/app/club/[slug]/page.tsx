@@ -79,27 +79,33 @@ export default async function ClubDashboard({
     getLatestRoundStart(club.id),
   ]);
 
-  const nominations = round ? await getRoundNominations(round.id, user?.id ?? null) : null;
-  const participants = round ? await getRoundParticipants(round.id) : [];
-  const clubPermissions = isMember && user ? await getClubPermissions(club.id, user.id) : new Set();
-  const wheelRevealState = round && isMember && user && round.mode === 'wheel' && round.winnerNominationId
-    ? await getWheelRevealState(round.id, user.id)
-    : null;
-  const poll = round && isMember && user ? await getScreeningPoll(round.id, user.id) : null;
-  const themeMovies = round?.themeId && isMember
-    ? await getThemeMatchedMovies(
-        {
-          id: round.themeId,
-          name: round.themeName ?? round.themeId,
-          emoji: '',
-          description: round.themeDescription ?? '',
-          type: round.themeType ?? 'custom',
-          criteria: round.themeCriteria ?? {},
-        },
-        club.id,
-        12,
-      )
-    : [];
+  const [nominations, participants, clubPermissions, wheelRevealState, poll, themeMovies, attendance, shortlistOwnership] = await Promise.all([
+    round ? getRoundNominations(round.id, user?.id ?? null) : null,
+    round ? getRoundParticipants(round.id) : [],
+    isMember && user ? getClubPermissions(club.id, user.id) : new Set(),
+    round && isMember && user && round.mode === 'wheel' && round.winnerNominationId
+      ? getWheelRevealState(round.id, user.id)
+      : null,
+    round && isMember && user ? getScreeningPoll(round.id, user.id) : null,
+    round?.themeId && isMember
+      ? getThemeMatchedMovies(
+          {
+            id: round.themeId,
+            name: round.themeName ?? round.themeId,
+            emoji: '',
+            description: round.themeDescription ?? '',
+            type: round.themeType ?? 'custom',
+            criteria: round.themeCriteria ?? {},
+          },
+          club.id,
+          12,
+        )
+      : [],
+    upcoming ? getScreeningAttendance(upcoming.screening.id) : [],
+    user && intelligence
+      ? getOwnershipMap(user.id, intelligence.shortlist.map((item) => item.movie.id))
+      : new Map(),
+  ]);
   const fitsTheme = themeMovies.slice(0, 6);
   const needInspiration = themeMovies.slice(6, 12);
   const pickCounts = new Map<string, number>();
@@ -116,7 +122,6 @@ export default async function ClubDashboard({
   const canAdvanceFromPicks = allMembersPicked || picksClosed || (picksExpired && (nominations?.nominationCount ?? 0) >= 2);
   const readyMembers = participants.filter((participant) => participant.participating && (pickCounts.get(participant.userId) ?? 0) >= (round?.nominationLimitPerMember ?? 1)).length;
   const currentUserPickCount = nominations?.nominations.filter((nomination) => nomination.nominatedBy.id === user?.id).length ?? 0;
-  const attendance = upcoming ? await getScreeningAttendance(upcoming.screening.id) : [];
   const going = attendance.filter((a) => a.rsvp === 'going');
   const selectionMovieLabel = round
     ? roundMovieLabel(club.selectionCadence, round.roundStartAt)
@@ -128,10 +133,6 @@ export default async function ClubDashboard({
     ? nextSelectionCopy(nextSelectionAt(club.selectionCadence, latestRoundStart, club.customCadenceDays))
     : null;
   const myAttendance = attendance.find((a) => a.userId === user?.id);
-  const shortlistOwnership = user && intelligence
-    ? await getOwnershipMap(user.id, intelligence.shortlist.map((item) => item.movie.id))
-    : new Map();
-
   const msUntilScreening = upcoming
     ? upcoming.screening.scheduledAt.getTime() - Date.now()
     : null;
@@ -181,6 +182,8 @@ export default async function ClubDashboard({
     selectionRoundLabel: selectionLabel ?? undefined,
     nextSelectionLabel: nextSelectionLabel ?? undefined,
     screeningPast,
+    canEditMovieNight,
+    hasOpenDatePoll: poll?.status === 'open',
   });
   const heroMovie = (viewerCanSeeWheelWinner ? upcoming?.movie : null) ?? winner?.movie ?? dueRating?.movie ?? null;
   const heroActionHref = dashboardView.kind === 'screening' && upcoming
@@ -192,7 +195,9 @@ export default async function ClubDashboard({
       : dashboardView.kind === 'join'
         ? `/join/${club.inviteCode}`
         : dashboardView.actionLabel
-          ? '#club-decision'
+          ? dashboardView.kind === 'schedule'
+            ? '#club-schedule'
+            : dashboardView.kind === 'vote' ? '#club-ballot' : '#club-decision'
           : null;
 
   const participatingMembers = participants.filter((participant) => participant.participating);
@@ -251,185 +256,91 @@ export default async function ClubDashboard({
     <>
       {isMember ? <ClubPulseWatcher clubId={club.id} /> : null}
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Phone: one stage, one action, then only what is genuinely useful. */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="space-y-9 lg:hidden">
-        {/* The booked night is the one stage that is an event rather than a
-            task, so it gets its own card: the film's artwork, and an RSVP that
-            can be answered here instead of one screen away. */}
-        {/* The 'new' stage (no round in progress) is a plain teaser that just
-            jump-scrolls to the real "Choose next movie" action rendered by
-            `RoundControls` a few lines down. Showing both stacks two
-            near-identical cards where the first one visibly does nothing, so
-            it is skipped here and `RoundControls`'s own idle card carries the
-            whole stage instead. */}
-        {stageCard.kind === 'new' ? null : stageCard.kind === 'rate' && dueRating ? (
-          <RateNightCard
-            href={`/club/${club.slug}/screening/${dueRating.screening.id}`}
-            title={dueRating.movie.title}
-            posterPath={dueRating.movie.posterPath}
-            backdropPath={dueRating.movie.backdropPath}
-          />
-        ) : stageCard.kind === 'screening' && upcoming && viewerCanSeeWheelWinner ? (
-          <MovieNightCard
-            href={`/club/${club.slug}/screening/${upcoming.screening.id}`}
-            title={upcoming.movie.title}
-            posterPath={upcoming.movie.posterPath}
-            backdropPath={upcoming.movie.backdropPath}
-            dateLabel={formatClubDateTime(upcoming.screening.scheduledAt)}
-            location={upcoming.screening.location}
-            attendees={going.slice(0, 5)}
-            goingCount={going.length}
-            maybeCount={attendance.filter((a) => a.rsvp === 'maybe').length}
-            extraAttendees={Math.max(going.length - 5, 0)}
-            viewerRsvp={myAttendance?.rsvp ?? null}
-            screeningId={upcoming.screening.id}
-            clubSlug={club.slug}
-            calendarHref={`/club/${club.slug}/screening/${upcoming.screening.id}/calendar`}
-            hasPassed={screeningPast}
-            passedAction={
-              screeningPast && stageCard.action?.label === 'Mark it watched'
-                ? stageCard.action
-                : null
-            }
-          />
-        ) : (
-        <ClubStageCardView
-          card={stageCard}
-          picks={stagePicks}
-          members={stageMembers}
-          film={stageFilm}
-          backdropPath={stageFilm && 'backdropPath' in stageFilm ? stageFilm.backdropPath : null}
-          progress={
-            stageCard.kind === 'pick' || stageCard.kind === 'waiting'
-              ? { done: readyMembers, total: participatingMembers.length || members.length }
-              : null
-          }
-          theme={round ? { themeName: round.themeName, themeId: round.themeId, themeCriteria: round.themeCriteria } : null}
-        />
-        )}
+      <div className="gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-9 lg:space-y-10">
+        <div className="lg:hidden">
+          {stageCard.kind === 'new' ? null : stageCard.kind === 'rate' && dueRating ? (
+            <RateNightCard
+              href={`/club/${club.slug}/screening/${dueRating.screening.id}`}
+              title={dueRating.movie.title}
+              posterPath={dueRating.movie.posterPath}
+              backdropPath={dueRating.movie.backdropPath}
+            />
+          ) : stageCard.kind === 'screening' && upcoming && viewerCanSeeWheelWinner ? (
+            <MovieNightCard
+              href={`/club/${club.slug}/screening/${upcoming.screening.id}`}
+              title={upcoming.movie.title}
+              posterPath={upcoming.movie.posterPath}
+              backdropPath={upcoming.movie.backdropPath}
+              dateLabel={formatClubDateTime(upcoming.screening.scheduledAt)}
+              location={upcoming.screening.location}
+              attendees={going.slice(0, 5)}
+              goingCount={going.length}
+              maybeCount={attendance.filter((a) => a.rsvp === 'maybe').length}
+              extraAttendees={Math.max(going.length - 5, 0)}
+              viewerRsvp={myAttendance?.rsvp ?? null}
+              screeningId={upcoming.screening.id}
+              clubSlug={club.slug}
+              calendarHref={`/club/${club.slug}/screening/${upcoming.screening.id}/calendar`}
+              hasPassed={screeningPast}
+              passedAction={
+                screeningPast && stageCard.action?.label === 'Mark it watched'
+                  ? stageCard.action
+                  : null
+              }
+            />
+          ) : (
+            <ClubStageCardView
+              card={stageCard}
+              picks={stagePicks}
+              members={stageMembers}
+              film={stageFilm}
+              backdropPath={stageFilm && 'backdropPath' in stageFilm ? stageFilm.backdropPath : null}
+              progress={
+                stageCard.kind === 'pick' || stageCard.kind === 'waiting'
+                  ? { done: readyMembers, total: participatingMembers.length || members.length }
+                  : null
+              }
+              theme={round ? { themeName: round.themeName, themeId: round.themeId, themeCriteria: round.themeCriteria } : null}
+            />
+          )}
+        </div>
 
-        {/* The controls the stage card points at. Same components as desktop —
-            the mobile tree only needs its own anchor ids, because both trees
-            are in the DOM and the desktop one is hidden at this width. */}
-        {/* Only while the round is still being decided. Past that point these
-            are controls for something already settled — "Close picks early"
-            and "Cancel round" under a booked movie night read as clutter at
-            best and a trap at worst. Desktop keeps its own full set. */}
-        {/* A booked night does not block the next round — `startRound` only
-            refuses while one is still being decided — but mobile had no way to
-            start one, so the club had to wait for the night to be marked
-            watched before it could choose again. Handing the controls a null
-            round is the honest description: nothing is being decided. */}
-        {isMember &&
-        (!round ||
-          round.status === 'nominations_open' ||
-          round.status === 'voting_open' ||
-          (round.status === 'screening_scheduled' && isAdmin)) &&
-        (isAdmin || clubPermissions.has('extend_submission_deadline') || clubPermissions.has('start_wheel')) ? (
-          <section
-            id="club-decision-m"
-            className={cn(
-              'scroll-mt-4',
-              round && round.status !== 'screening_scheduled'
-                ? 'rounded-xl border border-line p-3'
-                : '',
-            )}
-            aria-label="Club tools"
-          >
+        {isAdmin && (!round || round.status === 'screening_scheduled') ? (
+          <div className="lg:hidden">
             <RoundControls
               clubId={club.id}
               clubSlug={club.slug}
-              roundId={round && round.status !== 'screening_scheduled' ? round.id : null}
-              status={round && round.status !== 'screening_scheduled' ? round.status : null}
-              mode={round?.mode}
-              nominationCount={nominations?.nominationCount ?? 0}
-              allMembersPicked={allMembersPicked}
-              picksExpired={picksExpired}
-              picksClosed={picksClosed}
-              isAdmin={isAdmin}
-              canExtendDeadline={clubPermissions.has('extend_submission_deadline')}
-              canStartWheel={clubPermissions.has('start_wheel')}
+              roundId={null}
+              status={null}
+              nominationCount={0}
+              allMembersPicked={false}
               idleVariant="next-selection"
               idleMembers={members}
             />
-          </section>
+          </div>
         ) : null}
 
-        {round?.status === 'winner_selected' && canEditMovieNight && viewerCanSeeWheelWinner && nominations?.nominations.length ? (
-          <section id="club-schedule-m" className="scroll-mt-4">
-            <ScheduleMovieNightSheet
-              clubId={club.id}
-              clubSlug={club.slug}
-              roundId={round.id}
-              autoOpenHash="club-schedule-m"
-              poll={poll ? {
-                ...poll,
-                options: poll.options.map((option) => ({ ...option, startsAt: option.startsAt.toISOString() })),
-              } : null}
-              movie={{
-                movieId: (winner ?? nominations.nominations[0]).movie.id,
-                title: (winner ?? nominations.nominations[0]).movie.title,
-                year: (winner ?? nominations.nominations[0]).movie.year,
-                posterPath: (winner ?? nominations.nominations[0]).movie.posterPath,
-              }}
-            />
-          </section>
-        ) : null}
-
-        {/* The booked night, unless the stage card is already about it. */}
-        {isMember && upcoming && viewerCanSeeWheelWinner && stageCard.kind !== 'screening' ? (
-          <NextMovieNightCard
-            href={`/club/${club.slug}/screening/${upcoming.screening.id}`}
-            film={upcoming.movie}
-            dateLabel={formatClubDateTime(upcoming.screening.scheduledAt)}
-            location={upcoming.screening.location}
-            goingCount={going.length}
+        <div className="hidden lg:block">
+          <ClubCurrentHero
+            view={dashboardView}
+            movie={heroMovie}
+            actionHref={heroActionHref}
+            dateLabel={viewerCanSeeWheelWinner && upcoming ? formatClubDateTime(upcoming.screening.scheduledAt) : null}
+            location={viewerCanSeeWheelWinner ? upcoming?.screening.location : null}
+            going={going}
+            theme={round ? { themeName: round.themeName, themeId: round.themeId, themeCriteria: round.themeCriteria } : null}
           />
-        ) : null}
+        </div>
 
-        {fitsTheme.length ? (
-          <section>
-            <SectionHeading title="Fits the theme" subtitle={`${round?.themeName ?? 'This round'}'s picks`} />
-            <PosterRail label="Fits the theme" films={fitsTheme} showFeedback={false} showReason={false} />
-          </section>
-        ) : null}
-
-        {needInspiration.length ? (
-          <section>
-            <SectionHeading title="Need inspiration?" subtitle="Popular picks from the community" />
-            <PosterRail label="Need inspiration" films={needInspiration} showFeedback={false} showReason={false} />
-          </section>
-        ) : null}
-
-        {isMember ? (
-          <ClubShelves
-            clubSlug={club.slug}
-            ideas={queue.map((item) => item.movie)}
-            pastNights={completed.map(({ movie }) => movie)}
-          />
-        ) : null}
-      </div>
-
-      {/* Desktop keeps the existing two-column dashboard. */}
-      <div className="hidden gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="min-w-0 space-y-10">
-        <ClubCurrentHero
-          view={dashboardView}
-          movie={heroMovie}
-          actionHref={heroActionHref}
-          dateLabel={viewerCanSeeWheelWinner && upcoming ? formatClubDateTime(upcoming.screening.scheduledAt) : null}
-          location={viewerCanSeeWheelWinner ? upcoming?.screening.location : null}
-          going={going}
-          theme={round ? { themeName: round.themeName, themeId: round.themeId, themeCriteria: round.themeCriteria } : null}
-        />
-
-        {/* Current decision */}
+        {/* Both layouts use the same decision and scheduling controls. */}
         {round && nominations ? (
-          <section id="club-decision" className="scroll-mt-24">
+          <section id="club-decision" className="scroll-mt-28 empty:hidden">
             {isAdmin || clubPermissions.has('extend_submission_deadline') || clubPermissions.has('start_wheel') ? (
-              <div className="mb-4 flex justify-end">
+              <div className={cn(
+                'mb-4 rounded-xl border border-line p-3 lg:flex lg:justify-end lg:border-0 lg:p-0',
+                round.status !== 'nominations_open' && round.status !== 'voting_open' && 'hidden',
+              )}>
                 <RoundControls
                   clubId={club.id}
                   clubSlug={club.slug}
@@ -448,59 +359,61 @@ export default async function ClubDashboard({
             ) : null}
 
             {round.status === 'nominations_open' && isMember ? (
-              <NominatePanel
-                clubId={club.id}
-                clubSlug={club.slug}
-                roundId={round.id}
-                mode={round.mode}
-                theme={{ themeName: round.themeName, themeId: round.themeId, themeCriteria: round.themeCriteria, themeDescription: round.themeDescription }}
-                justJoined={welcome === 'joined'}
-                viewerId={user?.id ?? null}
-                canSubmitForOthers={clubPermissions.has('submit_picks_for_others')}
-                participating={participants.find((participant) => participant.userId === user?.id)?.participating ?? true}
-                limit={round.nominationLimitPerMember}
-                nominations={nominations.nominations.map((n) => ({
-                  id: n.id,
-                  pitch: n.pitch,
-                  nominatedBy: n.nominatedBy,
-                  movie: {
-                    slug: n.movie.slug,
-                    title: n.movie.title,
-                    year: n.movie.year,
-                    posterPath: n.movie.posterPath,
-                    runtime: n.movie.runtime,
-                  },
-                  isMine: n.nominatedBy.id === user?.id,
-                }))}
-                members={members.map((member) => ({
-                  id: member.id,
-                  username: member.username,
-                  displayName: member.displayName,
-                  avatarAssetId: member.avatarAssetId,
-                  pickCount: pickCounts.get(member.id) ?? 0,
-                }))}
-                queue={queue.map((item) => ({
-                  movieId: item.movie.id,
-                  title: item.movie.title,
-                  year: item.movie.year,
-                  posterPath: item.movie.posterPath,
-                }))}
-                watchlist={watchlist.map((movie) => ({
-                  movieId: movie.id,
-                  title: movie.title,
-                  year: movie.year,
-                  posterPath: movie.posterPath,
-                }))}
-                suggestions={(intelligence?.shortlist ?? []).map((item) => ({
-                  movieId: item.movie.id,
-                  title: item.movie.title,
-                  year: item.movie.year,
-                  posterPath: item.movie.posterPath,
-                  reasons: item.reasons,
-                }))}
-                pickingOpen={!picksExpired && !picksClosed}
-                showContenders={nominations.contendersVisible}
-              />
+              <div className="hidden lg:block">
+                <NominatePanel
+                  clubId={club.id}
+                  clubSlug={club.slug}
+                  roundId={round.id}
+                  mode={round.mode}
+                  theme={{ themeName: round.themeName, themeId: round.themeId, themeCriteria: round.themeCriteria, themeDescription: round.themeDescription }}
+                  justJoined={welcome === 'joined'}
+                  viewerId={user?.id ?? null}
+                  canSubmitForOthers={clubPermissions.has('submit_picks_for_others')}
+                  participating={participants.find((participant) => participant.userId === user?.id)?.participating ?? true}
+                  limit={round.nominationLimitPerMember}
+                  nominations={nominations.nominations.map((n) => ({
+                    id: n.id,
+                    pitch: n.pitch,
+                    nominatedBy: n.nominatedBy,
+                    movie: {
+                      slug: n.movie.slug,
+                      title: n.movie.title,
+                      year: n.movie.year,
+                      posterPath: n.movie.posterPath,
+                      runtime: n.movie.runtime,
+                    },
+                    isMine: n.nominatedBy.id === user?.id,
+                  }))}
+                  members={members.map((member) => ({
+                    id: member.id,
+                    username: member.username,
+                    displayName: member.displayName,
+                    avatarAssetId: member.avatarAssetId,
+                    pickCount: pickCounts.get(member.id) ?? 0,
+                  }))}
+                  queue={queue.map((item) => ({
+                    movieId: item.movie.id,
+                    title: item.movie.title,
+                    year: item.movie.year,
+                    posterPath: item.movie.posterPath,
+                  }))}
+                  watchlist={watchlist.map((movie) => ({
+                    movieId: movie.id,
+                    title: movie.title,
+                    year: movie.year,
+                    posterPath: movie.posterPath,
+                  }))}
+                  suggestions={(intelligence?.shortlist ?? []).map((item) => ({
+                    movieId: item.movie.id,
+                    title: item.movie.title,
+                    year: item.movie.year,
+                    posterPath: item.movie.posterPath,
+                    reasons: item.reasons,
+                  }))}
+                  pickingOpen={!picksExpired && !picksClosed}
+                  showContenders={nominations.contendersVisible}
+                />
+              </div>
             ) : null}
 
             {/* Wheel rounds replace voting entirely: submit, then spin. */}
@@ -509,7 +422,7 @@ export default async function ClubDashboard({
             (round.status === 'nominations_open' ||
               round.status === 'winner_selected' ||
               round.status === 'screening_scheduled') ? (
-              <div className="mt-6">
+              <div className="mt-6 hidden lg:block">
                 <WheelPanel
                   clubId={club.id}
                   clubSlug={club.slug}
@@ -540,33 +453,35 @@ export default async function ClubDashboard({
               round.status === 'winner_selected' ||
               round.status === 'screening_scheduled') &&
             isMember ? (
-              <VotingPanel
-                clubId={club.id}
-                roundId={round.id}
-                status={round.status}
-                totalsVisible={nominations.totalsVisible}
-                viewerVoted={nominations.viewerVoted}
-                memberCount={club.memberCount}
-                winnerNominationId={round.winnerNominationId}
-                nominations={nominations.nominations.map((n) => ({
-                  id: n.id,
-                  voteCount: n.voteCount,
-                  votedByViewer: n.votedByViewer,
-                  pitch: n.pitch,
-                  nominatedBy: n.nominatedBy,
-                  movie: {
-                    slug: n.movie.slug,
-                    title: n.movie.title,
-                    year: n.movie.year,
-                    posterPath: n.movie.posterPath,
-                    runtime: n.movie.runtime,
-                  },
-                }))}
-              />
+              <div id="club-ballot" tabIndex={-1} className={cn('scroll-mt-28', round.status !== 'voting_open' && 'hidden lg:block')}>
+                <VotingPanel
+                  clubId={club.id}
+                  roundId={round.id}
+                  status={round.status}
+                  totalsVisible={nominations.totalsVisible}
+                  viewerVoted={nominations.viewerVoted}
+                  memberCount={club.memberCount}
+                  winnerNominationId={round.winnerNominationId}
+                  nominations={nominations.nominations.map((n) => ({
+                    id: n.id,
+                    voteCount: n.voteCount,
+                    votedByViewer: n.votedByViewer,
+                    pitch: n.pitch,
+                    nominatedBy: n.nominatedBy,
+                    movie: {
+                      slug: n.movie.slug,
+                      title: n.movie.title,
+                      year: n.movie.year,
+                      posterPath: n.movie.posterPath,
+                      runtime: n.movie.runtime,
+                    },
+                  }))}
+                />
+              </div>
             ) : null}
 
             {round.status === 'winner_selected' && canEditMovieNight && viewerCanSeeWheelWinner && nominations.nominations.length ? (
-              <div id="club-schedule" className="mt-6 scroll-mt-24">
+              <div id="club-schedule" tabIndex={-1} className="scroll-mt-28">
                 <ScheduleMovieNightSheet
                   clubId={club.id}
                   clubSlug={club.slug}
@@ -586,7 +501,7 @@ export default async function ClubDashboard({
               </div>
             ) : null}
             {round.status === 'winner_selected' && isMember && !canEditMovieNight && poll ? (
-              <div className="mt-6">
+              <div id="club-schedule" tabIndex={-1} className="scroll-mt-28">
                 <ScreeningPoll
                   clubId={club.id}
                   clubSlug={club.slug}
@@ -601,7 +516,7 @@ export default async function ClubDashboard({
             ) : null}
           </section>
         ) : isMember ? (
-          <section>
+          <section className="hidden lg:block">
             <SectionHeading title="What are we watching next?" />
             {isAdmin ? (
               <RoundControls
@@ -621,9 +536,44 @@ export default async function ClubDashboard({
           </section>
         ) : null}
 
+        <div className="space-y-9 lg:hidden empty:hidden">
+          {/* The booked night, unless the stage card is already about it. */}
+          {isMember && upcoming && viewerCanSeeWheelWinner && stageCard.kind !== 'screening' ? (
+            <NextMovieNightCard
+              href={`/club/${club.slug}/screening/${upcoming.screening.id}`}
+              film={upcoming.movie}
+              dateLabel={formatClubDateTime(upcoming.screening.scheduledAt)}
+              location={upcoming.screening.location}
+              goingCount={going.length}
+            />
+          ) : null}
+
+          {fitsTheme.length ? (
+            <section>
+              <SectionHeading title="Fits the theme" subtitle={`${round?.themeName ?? 'This round'}'s picks`} />
+              <PosterRail label="Fits the theme" films={fitsTheme} showFeedback={false} showReason={false} />
+            </section>
+          ) : null}
+
+          {needInspiration.length ? (
+            <section>
+              <SectionHeading title="Need inspiration?" subtitle="Popular picks from the community" />
+              <PosterRail label="Need inspiration" films={needInspiration} showFeedback={false} showReason={false} />
+            </section>
+          ) : null}
+
+          {isMember ? (
+            <ClubShelves
+              clubSlug={club.slug}
+              ideas={queue.map((item) => item.movie)}
+              pastNights={completed.map(({ movie }) => movie)}
+            />
+          ) : null}
+        </div>
+
         {/* Recently watched */}
         {completed.length ? (
-          <section>
+          <section className="hidden lg:block">
             <SectionHeading title="Recently watched together" href={`/club/${club.slug}/history`} />
             <p className="-mt-3 mb-4 text-xs text-dim">
               <Link href={`/club/${club.slug}/yearbook?year=${new Date().getFullYear()}`} className="underline underline-offset-2 hover:text-iris">
@@ -647,7 +597,7 @@ export default async function ClubDashboard({
 
         {/* Future ideas stay useful without competing with the current round. */}
         {isMember ? (
-          <section>
+          <section className="hidden lg:block">
             <SectionHeading
               title="Movie Ideas"
               subtitle="Save movies your group might want to watch in a future round."
@@ -679,7 +629,7 @@ export default async function ClubDashboard({
         ) : null}
       </div>
 
-      <aside className="space-y-8">
+      <aside className="hidden space-y-8 lg:block">
         {fitsTheme.length ? (
           <section>
             <SectionHeading title="Fits the theme" subtitle={`${round?.themeName ?? 'This round'}'s picks`} />

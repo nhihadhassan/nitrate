@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useCallback, useId, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
@@ -19,21 +19,28 @@ export function MovieNightDateTrigger({
   screeningId,
   clubSlug,
   className,
+  children,
+  triggerLabel = 'Change movie-night date',
 }: {
   dateLabel: string;
   scheduledAt: string;
   screeningId: string;
   clubSlug: string;
   className?: string;
+  children?: React.ReactNode;
+  triggerLabel?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [when, setWhen] = useState(() => clubLocalInputValue(new Date(scheduledAt)));
+  const whenId = useId();
+  const close = useCallback(() => setOpen(false), []);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function saveDate() {
+    if (pending) return;
     const instant = clubLocalToInstant(when);
     if (Number.isNaN(instant.getTime())) {
       setError('Choose a date and time.');
@@ -60,17 +67,23 @@ export function MovieNightDateTrigger({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`Change movie-night date, currently ${dateLabel}`}
+        onClick={() => {
+          setWhen(clubLocalInputValue(new Date(scheduledAt)));
+          setError(null);
+          setOpen(true);
+        }}
+        aria-label={`${triggerLabel}, currently ${dateLabel}`}
         className={className}
       >
-        <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-ember" />
-        <span>{dateLabel}</span>
-        <span className="text-[0.6875rem] font-normal text-muted underline decoration-line-strong underline-offset-4">Change</span>
+        {children ?? <>
+          <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-ember" />
+          <span>{dateLabel}</span>
+          <span className="text-[0.6875rem] font-normal text-muted underline decoration-line-strong underline-offset-4">Change</span>
+        </>}
       </button>
       <Sheet
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         title="Change movie-night date"
         description="Toronto time (ET)"
         size="sm"
@@ -84,16 +97,19 @@ export function MovieNightDateTrigger({
         }
       >
         <FormError>{error}</FormError>
-        <DateTimePicker
-          value={when}
-          onChange={setWhen}
-          accent="iris"
-          clearable={false}
-          required
-          defaultOpen
-          doneLabel="Save date"
-          onDone={saveDate}
-        />
+        <Field label="When" htmlFor={whenId}>
+          <DateTimePicker
+            id={whenId}
+            value={when}
+            onChange={setWhen}
+            accent="iris"
+            clearable={false}
+            required
+            defaultOpen
+            doneLabel="Save date"
+            onDone={saveDate}
+          />
+        </Field>
       </Sheet>
     </>
   );

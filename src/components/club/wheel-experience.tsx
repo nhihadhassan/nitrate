@@ -127,10 +127,7 @@ export function WheelExperience({
   const finishing = useRef(false);
 
   function planMovieNight() {
-    const anchor = window.matchMedia('(min-width: 64rem)').matches
-      ? 'club-schedule'
-      : 'club-schedule-m';
-    router.push(`/club/${clubSlug}#${anchor}`);
+    router.push(`/club/${clubSlug}#club-schedule`);
   }
 
   /** Records the reveal for this member, then shows the film. */

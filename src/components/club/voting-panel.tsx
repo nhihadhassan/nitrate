@@ -77,13 +77,13 @@ export function VotingPanel({
   return (
     <div>
       <div className="mb-4 rounded-lg border border-iris/40 bg-iris/[0.06] p-4 sm:p-5">
-        <p className="eyebrow text-iris">{viewerVoted || selected ? 'Your vote' : 'Your turn'}</p>
+        <p className="eyebrow text-iris">{viewerVoted ? 'Your vote' : 'Your turn'}</p>
         <h3 className="mt-1 text-2xl">
-          {open ? (viewerVoted || selected ? 'Your vote is in' : 'Cast your vote') : 'Voting complete'}
+          {open ? (viewerVoted ? 'Your vote is in' : 'Cast your vote') : 'Voting complete'}
         </h3>
         <p className="mt-1.5 text-sm text-muted">
           {open
-            ? viewerVoted || selected
+            ? viewerVoted
               ? 'You can change it until voting closes.'
               : `Choose one of the movies below. Totals stay hidden until voting ends, and ${pluralize(memberCount, 'member')} can vote.`
             : totalsVisible
@@ -92,7 +92,7 @@ export function VotingPanel({
         </p>
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Choose a movie">
+      <ul className="grid gap-3 sm:grid-cols-2" aria-label="Ballot options">
         {nominations.map((nominee) => {
           const isSelected = selected === nominee.id;
           const isWinner = winnerNominationId === nominee.id;
@@ -102,8 +102,7 @@ export function VotingPanel({
             <li key={nominee.id}>
               <button
                 type="button"
-                role="radio"
-                aria-checked={isSelected}
+                aria-pressed={open ? isSelected : undefined}
                 disabled={!open || pending}
                 onClick={() => setSelected(nominee.id)}
                 className={cn(
@@ -174,7 +173,7 @@ export function VotingPanel({
         })}
       </ul>
       {open ? (
-        <div className="sticky bottom-3 z-10 mt-5 flex justify-center">
+        <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 mt-5 flex justify-center md:bottom-3">
           <button
             type="button"
             disabled={!selected || pending}

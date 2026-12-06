@@ -471,17 +471,17 @@ function PostRow({
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {post.reactions.filter((reaction) => reaction.count > 0).map((reaction) => (
-          <button key={reaction.emoji} type="button" aria-label={`${reaction.count} ${REACTION_NAMES[reaction.emoji] ?? 'other'} reaction${reaction.count === 1 ? '' : 's'}${reaction.mine ? ', including yours' : ''}`} aria-pressed={reaction.mine} onClick={() => onReact(reaction.emoji)} className={cn('inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-sm transition-colors active:scale-[0.98]', reaction.mine ? 'border-ember/50 bg-ember/10 text-text' : 'border-line text-muted hover:bg-surface-hover hover:text-text')}>
+          <button key={reaction.emoji} type="button" aria-label={`${reaction.count} ${REACTION_NAMES[reaction.emoji] ?? 'other'} reaction${reaction.count === 1 ? '' : 's'}${reaction.mine ? ', including yours' : ''}`} aria-pressed={reaction.mine} onClick={() => onReact(reaction.emoji)} className={cn('inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-2.5 text-sm transition-colors active:scale-[0.98]', reaction.mine ? 'border-ember/50 bg-ember/10 text-text' : 'border-line text-muted hover:bg-surface-hover hover:text-text')}>
             <span aria-hidden>{reaction.emoji}</span><span className="tabular text-xs">{reaction.count}</span>
           </button>
         ))}
-        <button type="button" aria-expanded={reactionPickerOpen} onClick={() => setReactionPickerOpen((open) => !open)} className="min-h-9 rounded-full border border-line px-3 text-xs text-muted transition-colors hover:bg-surface-hover hover:text-text">
+        <button type="button" aria-expanded={reactionPickerOpen} onClick={() => setReactionPickerOpen((open) => !open)} className="min-h-11 rounded-full border border-line px-3 text-xs text-muted transition-colors hover:bg-surface-hover hover:text-text">
           React
         </button>
         {reactionPickerOpen ? (
-          <div className="flex min-h-9 items-center gap-1 rounded-full border border-line bg-canvas px-1.5" role="group" aria-label="Choose a reaction">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-canvas px-1.5" role="group" aria-label="Choose a reaction">
             {post.reactions.map((reaction) => (
-              <button key={reaction.emoji} type="button" aria-label={`${reaction.mine ? 'Remove' : 'Add'} ${REACTION_NAMES[reaction.emoji] ?? 'other'} reaction`} aria-pressed={reaction.mine} onClick={() => { onReact(reaction.emoji); setReactionPickerOpen(false); }} className={cn('flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-surface-hover active:scale-[0.95]', reaction.mine && 'bg-ember/15')}>
+              <button key={reaction.emoji} type="button" aria-label={`${reaction.mine ? 'Remove' : 'Add'} ${REACTION_NAMES[reaction.emoji] ?? 'other'} reaction`} aria-pressed={reaction.mine} onClick={() => { onReact(reaction.emoji); setReactionPickerOpen(false); }} className={cn('flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-hover active:scale-[0.95]', reaction.mine && 'bg-ember/15')}>
                 <span aria-hidden>{reaction.emoji}</span>
               </button>
             ))}

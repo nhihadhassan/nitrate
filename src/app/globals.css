@@ -36,6 +36,9 @@
   --jade-dim: #14503b;
   --rose: #fb7185;
   --amber: #f5b13d;
+  --rsvp-going: var(--jade);
+  --on-rsvp-going: var(--text-inverse);
+  --on-rsvp-maybe: #0a0b0d;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
   --shadow-pop: 0 12px 40px -8px rgb(0 0 0 / 0.75);
@@ -83,6 +86,7 @@
   --jade-dim: #d3f0e4;
   --rose: #d94a63;
   --amber: #b57a0a;
+  --rsvp-going: #08794f;
 
   --shadow-card: 0 1px 2px rgb(20 21 26 / 0.06), 0 8px 24px -16px rgb(20 21 26 / 0.24);
   --shadow-pop: 0 12px 40px -10px rgb(20 21 26 / 0.22);
@@ -108,6 +112,9 @@
   --color-inverse: var(--text-inverse);
 
   --color-ember: var(--ember);
+  --color-rsvp-going: var(--rsvp-going);
+  --color-on-rsvp-going: var(--on-rsvp-going);
+  --color-on-rsvp-maybe: var(--on-rsvp-maybe);
   --color-ember-soft: var(--ember-soft);
   --color-ember-dim: var(--ember-dim);
   --color-iris: var(--iris);
