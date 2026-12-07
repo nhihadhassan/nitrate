@@ -86,7 +86,7 @@ export function PosterWheel({
   const bulbCount = Math.min(28, Math.max(16, count * 4));
 
   return (
-    <div className="relative mx-auto" style={{ height, width: height }}>
+    <div className="relative mx-auto aspect-square w-full" style={{ maxWidth: height }}>
       <motion.svg
         viewBox="-100 -100 200 200"
         className="absolute inset-0 h-full w-full"

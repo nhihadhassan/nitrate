@@ -129,8 +129,15 @@ export function DateTimePicker({
       if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation(); // Don't also close the surrounding sheet.
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const target = event.target;
+      const root = rootRef.current;
+      if (!(target instanceof Node) || !root) return;
+      const sheet = root.closest('[aria-modal="true"]');
+      if (!(root.contains(target) || panelRef.current?.contains(target) || sheet?.contains(target))) return;
+
+      event.preventDefault();
+      event.stopPropagation();
       setOpen(false);
       triggerRef.current?.focus();
     }

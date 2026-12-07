@@ -10,7 +10,8 @@ import { CalendarIcon, ChevronDownIcon, FilmIcon, InfoIcon, LinkIcon, LocationIc
 import { Field, FormError, inputClass } from '@/components/ui/primitives';
 import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
-import { clubLocalInputValue, clubLocalToInstant } from '@/lib/utils';
+import { screeningEditPatch } from '@/lib/screening-edit';
+import { clubLocalInputValue } from '@/lib/utils';
 import { updateScreeningAction } from '@/server/actions/clubs';
 
 type Props = {
@@ -52,16 +53,9 @@ export function MovieNightMobileActions(props: Props) {
 
   function save() {
     if (!editBase || pending) return;
-    const instant = clubLocalToInstant(when);
-    if (Number.isNaN(instant.getTime())) return setError('Choose a date and time.');
-    const editedFields = {
-      scheduledAt: when !== clubLocalInputValue(new Date(editBase.scheduledAt)) ? instant.toISOString() : undefined,
-      location: location !== (editBase.location ?? '') ? location.trim() || null : undefined,
-      inviteLink: inviteLink !== (editBase.inviteLink ?? '') ? inviteLink.trim() || null : undefined,
-      watchLink: watchLink !== (editBase.watchLink ?? '') ? watchLink.trim() || null : undefined,
-      notes: notes !== (editBase.notes ?? '') ? notes.trim() || null : undefined,
-    };
-    if (Object.values(editedFields).every((value) => value === undefined)) {
+    const editedFields = screeningEditPatch(editBase, { when, location, watchLink, inviteLink, notes });
+    if (!editedFields) return setError('Choose a date and time.');
+    if (Object.keys(editedFields).length === 0) {
       closeEditor();
       return;
     }
@@ -88,31 +82,31 @@ export function MovieNightMobileActions(props: Props) {
     }
   }
 
-  const quickClass = 'flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-raised px-2 text-center text-xs text-muted transition-colors hover:border-line-strong hover:text-text';
+  const quickClass = 'flex min-h-[4.75rem] min-w-16 flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas-raised px-2 text-center text-xs text-muted transition-colors hover:border-line-strong hover:text-text';
 
   return (
     <div className="space-y-3 lg:hidden">
-      <div className="grid grid-cols-4 gap-2" aria-label="Movie night actions">
+      <div className="flex flex-wrap gap-2" aria-label="Movie night actions">
         {props.canEdit ? (
           <MovieNightDateTrigger screeningId={props.screeningId} clubSlug={props.clubSlug} dateLabel={props.dateLabel} scheduledAt={props.scheduledAt} className={quickClass} triggerLabel="Reschedule movie night">
             <CalendarIcon className="h-5 w-5 text-text" /> Reschedule
           </MovieNightDateTrigger>
-        ) : <span className={`${quickClass} opacity-45`}><CalendarIcon className="h-5 w-5" /> Reschedule</span>}
-        {props.inviteLink ? <a href={props.inviteLink} target="_blank" rel="noreferrer noopener" className={quickClass}><ShareIcon className="h-5 w-5" /> Invite link</a> : <span className={`${quickClass} opacity-45`}><ShareIcon className="h-5 w-5" /> Invite link</span>}
-        {props.watchLink ? <a href={props.watchLink} target="_blank" rel="noreferrer noopener" className={quickClass}><FilmIcon className="h-5 w-5" /> Watch link</a> : <span className={`${quickClass} opacity-45`}><FilmIcon className="h-5 w-5" /> Watch link</span>}
+        ) : null}
+        {props.inviteLink ? <a href={props.inviteLink} target="_blank" rel="noreferrer noopener" className={quickClass}><ShareIcon className="h-5 w-5" /> Invite link</a> : null}
+        {props.watchLink ? <a href={props.watchLink} target="_blank" rel="noreferrer noopener" className={quickClass}><FilmIcon className="h-5 w-5" /> Watch link</a> : null}
         <button type="button" onClick={share} className={quickClass}><ShareIcon className="h-5 w-5 text-text" /> Share</button>
       </div>
 
       <section className="rounded-xl border border-line bg-canvas-raised p-4" aria-labelledby="movie-night-details">
         <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
           <h2 id="movie-night-details" className="flex items-center gap-2 font-display text-xl"><InfoIcon className="h-5 w-5 text-ember" /> Details</h2>
-          {props.canEdit ? <button type="button" onClick={openEditor} className="flex min-h-10 items-center gap-1.5 px-2 text-sm font-medium text-ember"><PencilIcon /> Edit</button> : null}
+          {props.canEdit ? <button type="button" onClick={openEditor} className="flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-ember"><PencilIcon /> Edit</button> : null}
         </div>
         <dl className="divide-y divide-line text-sm">
           <DetailRow icon={<CalendarIcon />} label="When" value={props.dateLabel} />
           {props.location ? <DetailRow icon={<LocationIcon />} label="Where" value={props.location} /> : null}
-          {props.inviteLink ? <DetailRow icon={<LinkIcon />} label="Invite link" value={props.inviteLink} href={props.inviteLink} /> : null}
-          {props.watchLink ? <DetailRow icon={<FilmIcon />} label="Watch link" value={props.watchLink} href={props.watchLink} /> : null}
+          {props.inviteLink ? <DetailRow icon={<LinkIcon />} label="Invite link" value="Open invite" href={props.inviteLink} /> : null}
+          {props.watchLink ? <DetailRow icon={<FilmIcon />} label="Watch link" value="Open watch link" href={props.watchLink} /> : null}
           {props.notes ? <DetailRow icon={<NoteIcon />} label="Notes" value={props.notes} /> : null}
         </dl>
       </section>
@@ -140,5 +134,15 @@ export function MovieNightMobileActions(props: Props) {
 }
 
 function DetailRow({ icon, label, value, href }: { icon: React.ReactNode; label: string; value: string; href?: string | null }) {
-  return <div className="grid grid-cols-[1.25rem_5.25rem_minmax(0,1fr)] items-center gap-2.5 py-2.5"><dt className="contents"><span className="text-ember">{icon}</span><span className="text-text">{label}</span></dt><dd className="min-w-0 truncate text-muted">{href ? <a href={href} target="_blank" rel="noreferrer noopener" className="hover:text-ember">{value}</a> : value}</dd></div>;
+  return (
+    <div className="grid grid-cols-[1.25rem_5.25rem_minmax(0,1fr)] items-start gap-2.5 py-2.5">
+      <dt className="contents">
+        <span className="text-ember">{icon}</span>
+        <span className="text-text">{label}</span>
+      </dt>
+      <dd className="min-w-0 whitespace-pre-wrap break-words text-muted">
+        {href ? <a href={href} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2 hover:text-ember">{value}</a> : value}
+      </dd>
+    </div>
+  );
 }

@@ -10,21 +10,23 @@ import { cn } from '@/lib/utils';
 
 type Poll = Parameters<typeof ScreeningPoll>[0]['poll'];
 
-export function ScheduleMovieNightSheet({
-  clubId,
-  clubSlug,
-  roundId,
-  movie,
-  poll,
-  autoOpenHash,
-}: {
+type ScheduleOptions = {
   clubId: string;
   clubSlug: string;
   roundId: string;
   movie: { movieId: string; title: string; year: number | null; posterPath: string | null };
-  poll: Poll;
   autoOpenHash?: 'club-schedule';
-}) {
+};
+
+export function ScheduleMovieNightSheet({ poll, ...options }: ScheduleOptions & { poll: Poll }) {
+  if (poll?.status === 'open') {
+    return <ScreeningPoll clubId={options.clubId} clubSlug={options.clubSlug} roundId={options.roundId} isAdmin poll={poll} />;
+  }
+
+  return <SchedulingOptions {...options} />;
+}
+
+function SchedulingOptions({ clubId, clubSlug, roundId, movie, autoOpenHash }: ScheduleOptions) {
   const [open, setOpen] = useState(false);
 
   const [mode, setMode] = useState<'date' | 'poll'>('date');
@@ -32,7 +34,7 @@ export function ScheduleMovieNightSheet({
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    if (poll || !autoOpenHash) return;
+    if (!autoOpenHash) return;
 
     function openFromHash() {
       const hash = window.location.hash;
@@ -48,11 +50,7 @@ export function ScheduleMovieNightSheet({
       window.cancelAnimationFrame(frame);
       window.removeEventListener('hashchange', openFromHash);
     };
-  }, [autoOpenHash, poll]);
-
-  if (poll) {
-    return <ScreeningPoll clubId={clubId} clubSlug={clubSlug} roundId={roundId} isAdmin poll={poll} />;
-  }
+  }, [autoOpenHash]);
 
   return (
     <>

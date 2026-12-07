@@ -56,18 +56,21 @@ export function ClubPulseWatcher({ clubId, screeningId }: { clubId: string; scre
   const stoppedRef = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    let inFlight = false;
     let timer: number | undefined;
 
     async function poll() {
-      if (cancelled || document.visibilityState !== 'visible') return;
+      if (controller.signal.aborted || inFlight || document.visibilityState !== 'visible') return;
+      inFlight = true;
 
       try {
         const url = new URL(`/api/club/${clubId}/pulse`, window.location.origin);
         if (screeningId) url.searchParams.set('screeningId', screeningId);
-        const res = await fetch(url.toString(), { cache: 'no-store' });
+        const res = await fetch(url.toString(), { cache: 'no-store', signal: controller.signal });
         if (res.ok) {
           const next: ClubPulse = (await res.json()) as ClubPulse;
+          if (controller.signal.aborted) return;
           const prev = lastRef.current;
           if (prev && JSON.stringify(prev) !== JSON.stringify(next)) {
             lastChangeAtRef.current = Date.now();
@@ -78,21 +81,27 @@ export function ClubPulseWatcher({ clubId, screeningId }: { clubId: string; scre
           lastRef.current = next;
         }
       } catch {
-        // Offline or a blip — try again next tick.
+        // Retry transient failures on the next tick.
+      } finally {
+        inFlight = false;
       }
 
-      if (cancelled || document.visibilityState !== 'visible') return;
+      if (controller.signal.aborted || document.visibilityState !== 'visible') return;
       const idleFor = Date.now() - lastChangeAtRef.current;
       if (idleFor > STOP_AFTER_MS) {
         stoppedRef.current = true;
         return;
       }
-      timer = window.setTimeout(poll, idleFor > SLOWDOWN_AFTER_MS ? SLOW_INTERVAL_MS : ACTIVE_INTERVAL_MS);
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        void poll();
+      }, idleFor > SLOWDOWN_AFTER_MS ? SLOW_INTERVAL_MS : ACTIVE_INTERVAL_MS);
     }
 
     function onVisible() {
       if (document.visibilityState !== 'visible') return;
-      if (timer) window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
       if (stoppedRef.current) {
         stoppedRef.current = false;
         lastChangeAtRef.current = Date.now();
@@ -105,8 +114,8 @@ export function ClubPulseWatcher({ clubId, screeningId }: { clubId: string; scre
     poll();
 
     return () => {
-      cancelled = true;
-      if (timer) window.clearTimeout(timer);
+      controller.abort();
+      if (timer !== undefined) window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
     };

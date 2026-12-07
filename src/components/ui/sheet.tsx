@@ -48,12 +48,13 @@ export function Sheet({
     );
     focusable?.focus();
 
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        onClose();
-        return;
-      }
+    function onEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      onClose();
+    }
+
+    function trapTab(event: KeyboardEvent) {
       if (event.key !== 'Tab' || !panel) return;
       const items = Array.from(
         panel.querySelectorAll<HTMLElement>(
@@ -72,9 +73,11 @@ export function Sheet({
       }
     }
 
-    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('keydown', trapTab, true);
+    document.addEventListener('keydown', onEscape);
     return () => {
-      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keydown', trapTab, true);
+      document.removeEventListener('keydown', onEscape);
       document.body.style.overflow = overflow;
       document.body.style.paddingRight = paddingRight;
       restoreFocusTo.current?.focus?.();

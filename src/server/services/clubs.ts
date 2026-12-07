@@ -5,6 +5,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { and, asc, count, desc, eq, gt, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 
 import { clubHref, screeningHref } from '@/lib/links';
+import { averageVisibleClubRating } from '@/lib/club-ratings';
 import {
   cadenceLine,
   inlineSelectionLabel,
@@ -3296,11 +3297,8 @@ export type ClubStats = {
 /**
  * A club's record of itself.
  *
- * The aggregate numbers are safe for any member — they say nothing about a
- * specific film. The two highlights are not: naming the best-rated film and its
- * score would hand a blind-rating club the answer before they voted. So those
- * are computed only over screenings this viewer has already rated (unless the
- * club has turned blind ratings off).
+ * When blind ratings are enabled, the average and both highlights use only
+ * screenings whose ratings this viewer has revealed.
  */
 export async function getClubStats(
   clubId: string,
@@ -3311,8 +3309,6 @@ export async function getClubStats(
   const [row] = await db
     .select({
       screeningCount: sql<number>`count(*)::int`,
-      ratingSum: sql<number>`coalesce(sum(${screenings.groupRatingSum}), 0)::int`,
-      ratingCount: sql<number>`coalesce(sum(${screenings.groupRatingCount}), 0)::int`,
       runtime: sql<number>`coalesce(sum(${movies.runtime}), 0)::int`,
       lastWatchedAt: sql<Date | string | null>`max(${screenings.completedAt})`,
     })
@@ -3341,6 +3337,8 @@ export async function getClubStats(
         screeningId: screenings.id,
         title: movies.title,
         slug: movies.slug,
+        ratingSum: screenings.groupRatingSum,
+        ratingCount: screenings.groupRatingCount,
         rating: sql<number>`(${screenings.groupRatingSum}::float / nullif(${screenings.groupRatingCount}, 0))`,
         spread: sql<number>`coalesce((
           select stddev_pop(cr.rating) from nitrate.club_ratings cr
@@ -3366,6 +3364,11 @@ export async function getClubStats(
   const visible = club.blindRatingsEnabled
     ? highlightRows.filter((r) => revealed.has(r.screeningId))
     : highlightRows;
+  const averageRating = averageVisibleClubRating(
+    highlightRows.map(({ screeningId, ratingSum, ratingCount }) => ({ screeningId, ratingSum, ratingCount })),
+    club.blindRatingsEnabled,
+    revealed,
+  );
 
   const topRated = [...visible].sort((a, b) => b.rating - a.rating)[0] ?? null;
   // Divisive only means something once more than one person has weighed in.
@@ -3376,7 +3379,7 @@ export async function getClubStats(
   return {
     screeningCount: row?.screeningCount ?? 0,
     memberCount,
-    averageRating: row?.ratingCount ? row.ratingSum / row.ratingCount : null,
+    averageRating,
     totalRuntimeMinutes: row?.runtime ?? 0,
     lastWatchedAt: row?.lastWatchedAt ? new Date(row.lastWatchedAt) : null,
     topGenres: genreRows,

@@ -9,6 +9,7 @@ import { CalendarIcon, ChevronDownIcon } from '@/components/ui/icons';
 import { Field, FormError, inputClass } from '@/components/ui/primitives';
 import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
+import { screeningEditPatch } from '@/lib/screening-edit';
 import { clubLocalInputValue, clubLocalToInstant } from '@/lib/utils';
 import { updateScreeningAction } from '@/server/actions/clubs';
 
@@ -157,11 +158,31 @@ export function MovieNightPlanner({
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [original, setOriginal] = useState<Parameters<typeof screeningEditPatch>[0] | null>(null);
 
   return (
     <details
       open={open}
-      onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
+      onToggle={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const nextOpen = event.currentTarget.open;
+        if (nextOpen && !open) {
+          setOriginal({
+            scheduledAt,
+            location: initialLocation,
+            watchLink: initialWatchLink,
+            inviteLink: initialInviteLink,
+            notes: initialNotes,
+          });
+          setWhen(clubLocalInputValue(new Date(scheduledAt)));
+          setLocation(initialLocation ?? '');
+          setWatchLink(initialWatchLink ?? '');
+          setInviteLink(initialInviteLink ?? '');
+          setNotes(initialNotes ?? '');
+          setError(null);
+        }
+        setOpen(nextOpen);
+      }}
       className="rounded-lg border border-line p-4"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-muted hover:text-text">
@@ -175,9 +196,14 @@ export function MovieNightPlanner({
         className="mt-4 space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
-          const instant = clubLocalToInstant(when);
-          if (Number.isNaN(instant.getTime())) {
+          if (!original || pending) return;
+          const patch = screeningEditPatch(original, { when, location, watchLink, inviteLink, notes });
+          if (!patch) {
             setError('Choose a date and time.');
+            return;
+          }
+          if (!Object.keys(patch).length) {
+            setOpen(false);
             return;
           }
           setError(null);
@@ -185,11 +211,7 @@ export function MovieNightPlanner({
             const result = await updateScreeningAction({
               screeningId,
               clubSlug,
-              scheduledAt: instant.toISOString(),
-              location: location.trim() || null,
-              watchLink: watchLink.trim() || null,
-              inviteLink: inviteLink.trim() || null,
-              notes: notes.trim() || null,
+              ...patch,
             });
             if (!result.ok) {
               setError(result.error);
