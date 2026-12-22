@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 
 import type { FilmRef } from '@/lib/types';
 import { slugify } from '@/lib/utils';
@@ -17,6 +17,28 @@ import {
 
 /** Re-fetch full credits at most once a month; film metadata barely moves. */
 const DETAIL_TTL_MS = 1000 * 60 * 60 * 24 * 30;
+
+/** How often a film being shown is recorded; see `markFilmsSeen`. */
+const SEEN_INTERVAL_MS = 1000 * 60 * 60 * 12;
+
+/**
+ * Marks saved films as still in use, so the daily cleanup only removes ones
+ * nobody has been shown lately. Writes at most twice a day per film, and
+ * never fails the page it runs for.
+ */
+async function markFilmsSeen(rows: Movie[]): Promise<void> {
+  const before = new Date(Date.now() - SEEN_INTERVAL_MS);
+  const due = rows.filter((row) => row.updatedAt < before).map((row) => row.id);
+  if (!due.length) return;
+  try {
+    await db
+      .update(movies)
+      .set({ updatedAt: new Date() })
+      .where(and(inArray(movies.id, due), lt(movies.updatedAt, before)));
+  } catch (error) {
+    console.warn('[movies] could not mark films as seen:', error);
+  }
+}
 
 function providerName() {
   return primaryProvider().id === 'offline' ? 'tmdb' : primaryProvider().id;
@@ -140,6 +162,7 @@ export async function ensureMoviesFromSummaries(
       ),
     );
   for (const row of existing) byProviderId.set(row.providerId, row);
+  await markFilmsSeen(existing);
 
   const missing = wanted.filter((summary) => !byProviderId.has(summary.providerId));
 
@@ -389,7 +412,10 @@ export function isProviderIdParam(param: string): boolean {
  */
 export async function resolveMovie(slugOrProviderId: string): Promise<Movie | null> {
   const bySlug = await findMovieBySlug(slugOrProviderId);
-  if (bySlug) return bySlug;
+  if (bySlug) {
+    await markFilmsSeen([bySlug]);
+    return bySlug;
+  }
 
   if (!isProviderIdParam(slugOrProviderId)) return null;
 
