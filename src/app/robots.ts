@@ -28,6 +28,8 @@ export default function robots(): MetadataRoute.Robots {
           '/join/',
           '/share/',
           '/network',
+          // Each person page saves a whole filmography to the catalogue.
+          '/person/',
         ],
       },
     ],

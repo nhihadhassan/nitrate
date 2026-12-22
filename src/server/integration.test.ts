@@ -7,6 +7,7 @@ import { db } from '@/server/db';
 import {
   blocks,
   clubs,
+  credits,
   discussionMentions,
   diaryEntries,
   follows,
@@ -18,7 +19,10 @@ import {
   nominations,
   ownershipCopies,
   notifications,
+  people,
+  personFollows,
   profilePins,
+  providerCache,
   recommendationFeedback,
   shareSnapshots,
   screenings,
@@ -64,6 +68,8 @@ import {
   viewerHasSeenScreeningFilm,
 } from '@/server/services/clubs';
 import { flushEmailQueue } from '@/server/email/queue';
+import { resolveMovie } from '@/server/movies/catalog';
+import { pruneCatalogue } from '@/server/movies/cleanup';
 import { runImport } from '@/server/import/letterboxd';
 import { wheelWinnerEmail } from '@/server/email/templates';
 import { consumeRateLimit } from '@/server/rate-limit';
@@ -1117,5 +1123,165 @@ suite('nitrate integration', () => {
     expect(leftover).toBe(0);
 
     await db.delete(importBatches).where(eq(importBatches.id, batch.id));
+  }, 60_000);
+
+  /* ---------------------------------------------------------------------- */
+  /* Catalogue cleanup                                                      */
+  /* ---------------------------------------------------------------------- */
+
+  async function agedMovie(title: string, days: number, votes = 0): Promise<Movie> {
+    const movie = await makeMovie(title, 1950);
+    const at = new Date(Date.now() - days * 86_400_000);
+    const [aged] = await db
+      .update(movies)
+      .set({ createdAt: at, updatedAt: at, providerVoteCount: votes })
+      .where(eq(movies.id, movie.id))
+      .returning();
+    return aged;
+  }
+
+  async function exists(movie: Movie): Promise<boolean> {
+    const rows = await db.select({ id: movies.id }).from(movies).where(eq(movies.id, movie.id));
+    return rows.length === 1;
+  }
+
+  it('cleanup removes only old, obscure films that nobody has used', async () => {
+    const [unused, recent, wellKnown, logged, hidden, seen] = [
+      await agedMovie('Prune unused', 40),
+      await agedMovie('Prune recent', 20),
+      await agedMovie('Prune known', 40, 500),
+      await agedMovie('Prune logged', 40),
+      await agedMovie('Prune hidden', 40),
+      await agedMovie('Prune seen', 40),
+    ];
+    await logFilm({
+      userId: alex.id,
+      movieId: logged.id,
+      watchedDate: '2024-03-02',
+      rating: 7,
+      liked: false,
+      reviewText: null,
+      containsSpoilers: false,
+      visibility: 'public',
+      tags: [],
+    });
+    await db
+      .insert(recommendationFeedback)
+      .values({ userId: alex.id, targetType: 'movie', targetId: hidden.id, kind: 'hide' });
+    await resolveMovie(seen.slug);
+
+    const old = new Date(Date.now() - 5 * 86_400_000);
+    const [orphan, kept, followed, muted] = await db
+      .insert(people)
+      .values(
+        ['orphan', 'kept', 'followed', 'muted'].map((name) => ({
+          provider: 'test',
+          providerId: `${name}-${tag}`,
+          name,
+          slug: `${name}-${tag}`,
+          createdAt: old,
+        })),
+      )
+      .returning();
+    await db.insert(credits).values([
+      { movieId: unused.id, personId: orphan.id, kind: 'cast' as const },
+      { movieId: unused.id, personId: kept.id, kind: 'cast' as const },
+      { movieId: logged.id, personId: kept.id, kind: 'cast' as const },
+    ]);
+    await db.insert(personFollows).values({ userId: alex.id, personId: followed.id });
+    await db
+      .insert(recommendationFeedback)
+      .values({ userId: alex.id, targetType: 'person', targetId: muted.id, kind: 'hide' });
+    await db.insert(providerCache).values([
+      { key: `old-${tag}`, payload: {}, expiresAt: old },
+      { key: `new-${tag}`, payload: {}, expiresAt: new Date(Date.now() + 86_400_000) },
+    ]);
+
+    const result = await pruneCatalogue({ batchSize: 1 });
+    expect(result.finished).toBe(true);
+
+    expect(await exists(unused)).toBe(false);
+    for (const movie of [recent, wellKnown, logged, hidden, seen]) {
+      expect(await exists(movie), movie.title).toBe(true);
+    }
+    const left = await db.select().from(people).where(eq(people.provider, 'test'));
+    expect(left.map((person) => person.name).sort()).toEqual(['followed', 'kept', 'muted']);
+    const cache = await db.select({ key: providerCache.key }).from(providerCache);
+    expect(cache.map((row) => row.key)).toContain(`new-${tag}`);
+    expect(cache.map((row) => row.key)).not.toContain(`old-${tag}`);
+    await db.delete(people).where(eq(people.provider, 'test'));
+    await db.delete(providerCache).where(eq(providerCache.key, `new-${tag}`));
+  }, 60_000);
+
+  it('cleanup enforces the ceiling least-known first, sparing used and new films', async () => {
+    const obscure = await agedMovie('Cap obscure', 3, 1);
+    const famous = await agedMovie('Cap famous', 3, 90_000_000);
+    const [{ value: before }] = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(movies);
+    const nothing = await pruneCatalogue({ maxUnused: before });
+    expect(nothing.films).toBe(0);
+
+    await pruneCatalogue({ maxUnused: 0, budgetMs: 0 });
+    expect(await exists(obscure)).toBe(true);
+
+    let limit = before;
+    while ((await exists(obscure)) && limit > 0) await pruneCatalogue({ maxUnused: (limit -= 1) });
+    expect(await exists(obscure)).toBe(false);
+    expect(await exists(famous)).toBe(true);
+
+    await pruneCatalogue({ maxUnused: 0 });
+    expect(await exists(famous)).toBe(false);
+    expect(await exists(heat)).toBe(true);
+  }, 60_000);
+
+  it('cleanup does not trade known films for a crawl still in progress', async () => {
+    const known = await agedMovie('Crawl known', 10, 5_000);
+    const values = Array.from({ length: 300 }, (_, index) => ({
+      provider: 'test-crawl',
+      providerId: `${tag}-${index}`,
+      slug: `crawl-${tag}-${index}`,
+      title: `Crawl ${index}`,
+    }));
+    await db.insert(movies).values(values);
+    const crawled = () =>
+      db.select({ id: movies.id }).from(movies).where(eq(movies.provider, 'test-crawl'));
+
+    await pruneCatalogue({ maxUnused: 100 });
+    expect(await exists(known)).toBe(true);
+    expect(await crawled()).toHaveLength(300);
+
+    // A day later the same rows are fair game, and they go first.
+    await db
+      .update(movies)
+      .set({ updatedAt: new Date(Date.now() - 2 * 86_400_000) })
+      .where(eq(movies.provider, 'test-crawl'));
+    await pruneCatalogue({ maxUnused: 100 });
+    expect(await exists(known)).toBe(true);
+    expect((await crawled()).length).toBeLessThan(100);
+    await db.delete(movies).where(eq(movies.provider, 'test-crawl'));
+  }, 60_000);
+
+  it('cleanup never takes a film that is being logged at the same moment', async () => {
+    const movie = await agedMovie('Prune race', 40);
+    let entryId = '';
+    let cleanup: Promise<unknown> = Promise.resolve();
+    await db.transaction(async (tx) => {
+      const [entry] = await tx
+        .insert(diaryEntries)
+        .values({ userId: maya.id, movieId: movie.id, watchedDate: '2024-03-03' })
+        .returning({ id: diaryEntries.id });
+      entryId = entry.id;
+      cleanup = pruneCatalogue();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    await cleanup;
+
+    expect(await exists(movie)).toBe(true);
+    const rows = await db
+      .select({ id: diaryEntries.id })
+      .from(diaryEntries)
+      .where(eq(diaryEntries.id, entryId));
+    expect(rows).toHaveLength(1);
   }, 60_000);
 });
