@@ -38,7 +38,7 @@ export default async function ClubCalendarPage({ params }: { params: Promise<{ s
           <div className="border-b border-line px-4 py-4 text-center font-display text-xl">
             {first.toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}
           </div>
-          <div className="grid grid-cols-7 border-b border-line text-center text-[0.6875rem] uppercase tracking-wide text-dim">
+          <div className="grid grid-cols-7 border-b border-line text-center text-xs uppercase tracking-wide text-dim">
             {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => <span key={`${day}-${index}`} className="py-2">{day}</span>)}
           </div>
           <div className="grid grid-cols-7" role="grid" aria-label={first.toLocaleDateString('en-CA', { month: 'long', year: 'numeric' })}>
@@ -48,7 +48,7 @@ export default async function ClubCalendarPage({ params }: { params: Promise<{ s
               return (
                 <div key={index} role="gridcell" className="relative aspect-square border-b border-r border-line/70 p-1.5 text-sm last:border-r-0">
                   {day ? <span className={isToday ? 'flex h-7 w-7 items-center justify-center rounded-full bg-iris text-inverse' : 'text-muted'}>{day}</span> : null}
-                  {isScreening ? <span className="absolute inset-x-1 bottom-1 truncate rounded-xs bg-ember/15 px-1 py-0.5 text-[0.6rem] text-ember">Movie night</span> : null}
+                  {isScreening ? <span className="absolute inset-x-1 bottom-1 truncate rounded-xs bg-ember/15 px-1 py-0.5 text-xs text-ember">Movie night</span> : null}
                 </div>
               );
             })}
@@ -69,7 +69,7 @@ export default async function ClubCalendarPage({ params }: { params: Promise<{ s
               </div>
             </div>
             <div className="flex gap-2 border-t border-line p-3">
-              <Button asChild size="sm" variant="iris"><Link href={`/club/${slug}/screening/${upcoming.screening.id}`}>Open night</Link></Button>
+              <Button asChild size="sm" variant="primary"><Link href={`/club/${slug}/screening/${upcoming.screening.id}`}>Open night</Link></Button>
               <Button asChild size="sm" variant="outline"><Link href={`/club/${slug}/screening/${upcoming.screening.id}/calendar`}>Add to calendar</Link></Button>
             </div>
           </section>
@@ -77,7 +77,7 @@ export default async function ClubCalendarPage({ params }: { params: Promise<{ s
           <EmptyState
             title="No date yet"
             description={round?.status === 'winner_selected' ? 'The winning film is ready to schedule.' : 'The next movie night will appear here.'}
-            action={round?.status === 'winner_selected' && membership.role !== 'member' ? <Button asChild variant="iris"><Link href={`/club/${slug}`}>Choose a date</Link></Button> : undefined}
+            action={round?.status === 'winner_selected' && membership.role !== 'member' ? <Button asChild variant="primary"><Link href={`/club/${slug}`}>Choose a date</Link></Button> : undefined}
           />
         )}
 

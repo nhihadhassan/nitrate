@@ -261,7 +261,7 @@ export function QueueManager({
                 ) : null}
 
                 {/* The group context that actually helps a decision get made. */}
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem]">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                   <UserChip user={item.addedBy} size="xs" />
                   {item.onWatchlistCount > 0 ? (
                     <span className="text-ember">
@@ -304,7 +304,7 @@ export function QueueManager({
           title="No movie ideas yet"
           description="Save something the group might want to watch in a future round."
           action={
-            <Button variant="iris" onClick={() => setAdding(true)}>
+            <Button variant="primary" onClick={() => setAdding(true)}>
               Save an idea
             </Button>
           }
@@ -367,7 +367,7 @@ function DiscoveryRail({
                   <p className="mt-0.5 text-xs text-white/65">
                     {[movie.year, movie.runtime ? formatRuntime(movie.runtime) : null].filter(Boolean).join(' · ')}
                   </p>
-                  {reason ? <p className="mt-2 line-clamp-2 text-[0.6875rem] leading-tight text-iris">{reason}</p> : null}
+                  {reason ? <p className="mt-2 line-clamp-2 text-xs leading-tight text-iris">{reason}</p> : null}
                 </div>
               </article>
             </li>
@@ -411,7 +411,7 @@ function AddToQueueSheet({
               Cancel
             </Button>
             <Button
-              variant="iris"
+              variant="primary"
               disabled={pending}
               onClick={() =>
                 startTransition(async () => {

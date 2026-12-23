@@ -145,7 +145,7 @@ export function ScheduleScreeningForm({
       </details>
 
       <div className="flex justify-end">
-        <Button type="submit" variant="iris" disabled={pending || !film}>
+        <Button type="submit" variant="primary" disabled={pending || !film}>
           {pending ? 'Scheduling…' : 'Schedule movie night'}
         </Button>
       </div>

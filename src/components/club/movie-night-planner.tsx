@@ -79,7 +79,7 @@ export function MovieNightDateTrigger({
         {children ?? <>
           <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-ember" />
           <span>{dateLabel}</span>
-          <span className="text-[0.6875rem] font-normal text-muted underline decoration-line-strong underline-offset-4">Change</span>
+          <span className="text-xs font-normal text-muted underline decoration-line-strong underline-offset-4">Change</span>
         </>}
       </button>
       <Sheet
@@ -91,7 +91,7 @@ export function MovieNightDateTrigger({
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={pending}>Cancel</Button>
-            <Button variant="iris" size="sm" onClick={saveDate} disabled={pending}>
+            <Button variant="primary" size="sm" onClick={saveDate} disabled={pending}>
               {pending ? 'Saving…' : 'Save date'}
             </Button>
           </div>
@@ -257,7 +257,7 @@ export function MovieNightPlanner({
           </div>
         </details>
 
-        <Button type="submit" variant="iris" size="sm" disabled={pending}>
+        <Button type="submit" variant="primary" size="sm" disabled={pending}>
           {pending ? 'Saving…' : 'Save changes'}
         </Button>
       </form>

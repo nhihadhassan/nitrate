@@ -70,7 +70,7 @@ export function BlindRatings({
         <div className="mt-4 flex flex-col items-center gap-3">
           <StarInput value={rating} onChange={setRating} size="lg" label="Your club rating" />
           <Button
-            variant="iris"
+            variant="primary"
             size="lg"
             className="w-full justify-center sm:w-auto"
             disabled={pending || !rating}

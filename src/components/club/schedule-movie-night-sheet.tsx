@@ -55,7 +55,7 @@ function SchedulingOptions({ clubId, clubSlug, roundId, movie, autoOpenHash }: S
   return (
     <>
       <div className="flex justify-center">
-        <Button variant="iris" size="lg" onClick={() => setOpen(true)}>Choose a date</Button>
+        <Button variant="primary" size="lg" onClick={() => setOpen(true)}>Choose a date</Button>
       </div>
       <Sheet open={open} onClose={close} title="Schedule movie night" description={movie.title} size="lg">
         <fieldset className="mb-5 grid grid-cols-2 rounded-lg bg-surface p-1">

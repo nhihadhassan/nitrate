@@ -51,7 +51,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
           <JoinClubForm initialCode={code} />
         ) : (
           <div className="space-y-3">
-            <Button asChild variant="iris" size="lg" className="w-full justify-center">
+            <Button asChild variant="primary" size="lg" className="w-full justify-center">
               <Link href={`/signup?invite=${encodeURIComponent(code)}`}>
                 Create an account and join
               </Link>

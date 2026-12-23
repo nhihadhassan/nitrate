@@ -36,7 +36,7 @@ export function WheelGeometryPreview({ items }: { items: WheelItem[] }) {
       />
 
       <div className="flex justify-center">
-        <Button variant="iris" size="lg" onClick={spin}>
+        <Button variant="primary" size="lg" onClick={spin}>
           Spin
         </Button>
       </div>

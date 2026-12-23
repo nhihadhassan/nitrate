@@ -20,7 +20,7 @@ export function ClubFilmAction({ clubId, movieId, activeRoundId, inIdeas }: {
   if (inIdeas && !activeRoundId) return <span className="shrink-0 text-xs text-iris">{label}</span>;
   return (
     <Button
-      variant={activeRoundId ? 'iris' : 'outline'}
+      variant={activeRoundId ? 'primary' : 'outline'}
       size="sm"
       disabled={pending}
       onClick={() => startTransition(async () => {

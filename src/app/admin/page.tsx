@@ -176,7 +176,7 @@ function Metric({
         urgent ? 'border-rose/40 bg-rose/[0.07]' : 'border-line bg-surface/50'
       }`}
     >
-      <p className="text-[0.6875rem] uppercase tracking-wide text-dim">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-dim">{label}</p>
       <p className={`font-display text-3xl tabular ${urgent ? 'text-rose' : ''}`}>{value}</p>
     </div>
   );

@@ -148,7 +148,7 @@ export default async function ClubHistoryPage({ params }: { params: Promise<{ sl
               </div>
               <div className="min-w-0 flex-1">
                 {round ? (
-                  <p className="mb-0.5 text-[0.6875rem] uppercase tracking-wide text-iris">
+                  <p className="mb-0.5 text-xs uppercase tracking-wide text-iris">
                     {roundPeriodLabel(club.selectionCadence, round.roundStartAt)}
                   </p>
                 ) : null}
@@ -180,7 +180,7 @@ export default async function ClubHistoryPage({ params }: { params: Promise<{ sl
                 {average != null ? (
                   <>
                     <RatingNumber average={average} className="block text-2xl" />
-                    <p className="text-[0.625rem] text-dim">
+                    <p className="text-xs text-dim">
                       {pluralize(screening.groupRatingCount, 'rating')}
                     </p>
                   </>
@@ -199,7 +199,7 @@ export default async function ClubHistoryPage({ params }: { params: Promise<{ sl
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[0.6875rem] uppercase tracking-wide text-dim">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-dim">{label}</p>
       <p className="font-display text-2xl tabular">{value}</p>
     </div>
   );

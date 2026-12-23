@@ -55,7 +55,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
       <Link
         href={href}
         prefetch={false}
-        className={`${TAP_TARGET} hover:text-ember-soft md:pointer-fine:min-h-0`}
+        className={`${TAP_TARGET} hover:text-ember-soft md:pointer-fine:min-h-7`}
       >
         {children}
       </Link>
@@ -89,7 +89,7 @@ function SiteFooter() {
             </ul>
           </div>
         </nav>
-        <p className="text-[0.6875rem] leading-relaxed text-dim md:max-w-[15rem]">
+        <p className="text-xs leading-relaxed text-dim md:max-w-[15rem]">
           Film metadata and artwork provided by{' '}
           <a
             href="https://www.themoviedb.org/"

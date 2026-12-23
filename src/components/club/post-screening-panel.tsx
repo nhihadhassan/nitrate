@@ -81,7 +81,7 @@ export function PostScreeningPanel({
         {/* Full-width targets on a phone; inline once there is room. */}
         <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:ml-8 sm:mt-2 sm:flex sm:justify-start">
           <Button
-            variant={attendedState === true ? 'iris' : 'outline'}
+            variant={attendedState === true ? 'primary' : 'outline'}
             size="sm"
             className="justify-center"
             disabled={pending}
@@ -149,7 +149,7 @@ function StepMark({ done }: { done: boolean }) {
     <span
       aria-hidden
       className={cn(
-        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[0.625rem]',
+        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs',
         done ? 'border-jade/50 bg-jade/15 text-jade' : 'border-line text-dim',
       )}
     >

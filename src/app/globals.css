@@ -195,7 +195,7 @@ h4 {
 
 /* Section eyebrow used across Explore, profiles and club dashboards. */
 .eyebrow {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -213,10 +213,11 @@ h4 {
   color: #fff;
 }
 
+/* Not buttons: a rule out here beats every utility class, so it would undo their
+   text colour and size. Fields need it, because iOS zooms in on text under 16px. */
 input,
 textarea,
-select,
-button {
+select {
   font: inherit;
   color: inherit;
 }

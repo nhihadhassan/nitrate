@@ -495,7 +495,7 @@ function RsvpGroup({
   if (!people.length) return null;
   return (
     <div>
-      <p className={`text-[0.6875rem] font-medium uppercase tracking-wide ${tone}`}>
+      <p className={`text-xs font-medium uppercase tracking-wide ${tone}`}>
         {label} · {people.length}
       </p>
       <ul className="mt-1 space-y-1">

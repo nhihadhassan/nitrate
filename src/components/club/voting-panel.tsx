@@ -140,7 +140,7 @@ export function VotingPanel({
                         <span className="block font-display text-xl leading-none tabular">
                           {nominee.voteCount}
                         </span>
-                        <span className="text-[0.625rem] text-dim">
+                        <span className="text-xs text-dim">
                           {nominee.voteCount === 1 ? 'vote' : 'votes'}
                         </span>
                       </span>
@@ -161,7 +161,7 @@ export function VotingPanel({
                     {open && isSelected ? (
                       <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-iris"><CheckIcon className="h-3.5 w-3.5" />Selected</span>
                     ) : isWinner ? (
-                      <span className="shrink-0 rounded-xs bg-iris/15 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-iris">
+                      <span className="shrink-0 rounded-xs bg-iris/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-iris">
                         Winner
                       </span>
                     ) : null}
@@ -178,7 +178,7 @@ export function VotingPanel({
             type="button"
             disabled={!selected || pending}
             onClick={vote}
-            className="min-h-12 rounded-lg bg-iris px-6 text-sm font-medium text-inverse shadow-pop transition-[filter,transform] hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+            className="min-h-12 rounded-lg bg-ember px-6 text-sm font-medium text-inverse shadow-pop transition-[background-color,transform] hover:bg-ember-soft active:scale-[0.98] disabled:opacity-50"
           >
             {pending ? 'Saving vote…' : viewerVoted ? 'Change vote' : 'Cast vote'}
           </button>

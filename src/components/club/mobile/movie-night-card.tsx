@@ -92,7 +92,7 @@ export function MovieNightCard({
           className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-canvas-raised via-canvas-raised/85 to-transparent"
         />
 
-        <p className="absolute left-4 top-4 text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-ember">
+        <p className="absolute left-4 top-4 text-xs font-medium uppercase tracking-[0.18em] text-ember">
           Movie night
         </p>
 

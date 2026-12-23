@@ -674,21 +674,21 @@ export default async function ClubDashboard({
           <p className="eyebrow">Club record</p>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
             <div>
-              <dt className="text-[0.6875rem] uppercase tracking-wide text-dim">Watched</dt>
+              <dt className="text-xs uppercase tracking-wide text-dim">Watched</dt>
               <dd className="font-display text-2xl tabular">{stats.screeningCount}</dd>
             </div>
             <div>
-              <dt className="text-[0.6875rem] uppercase tracking-wide text-dim">Group avg</dt>
+              <dt className="text-xs uppercase tracking-wide text-dim">Group avg</dt>
               <dd className="font-display text-2xl tabular">
                 {stats.averageRating ? (stats.averageRating / 2).toFixed(1) : '—'}
               </dd>
             </div>
             <div>
-              <dt className="text-[0.6875rem] uppercase tracking-wide text-dim">Members</dt>
+              <dt className="text-xs uppercase tracking-wide text-dim">Members</dt>
               <dd className="font-display text-2xl tabular">{stats.memberCount}</dd>
             </div>
             <div>
-              <dt className="text-[0.6875rem] uppercase tracking-wide text-dim">Hours</dt>
+              <dt className="text-xs uppercase tracking-wide text-dim">Hours</dt>
               <dd className="font-display text-2xl tabular">
                 {Math.round(stats.totalRuntimeMinutes / 60) || '—'}
               </dd>

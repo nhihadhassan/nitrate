@@ -41,7 +41,7 @@ export function WatchlistNote({ movieId, initialNote }: { movieId: string; initi
           pending && 'opacity-60',
         )}
       />
-      <p className="mt-1 text-[0.625rem] text-dim" aria-live="polite">
+      <p className="mt-1 text-xs text-dim" aria-live="polite">
         {pending ? 'Saving…' : 'Only you can see this note'}
       </p>
     </div>

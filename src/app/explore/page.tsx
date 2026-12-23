@@ -407,7 +407,7 @@ function PersonalDiscovery({
               }
             />
             <p className="mt-1.5 truncate text-[0.8125rem] font-medium">{film.title}</p>
-            <p className="truncate text-[0.6875rem] text-dim">
+            <p className="truncate text-xs text-dim">
               {film.year ?? ''}
               {row.showReason !== false && film.reason ? (
                 <span className="ml-1 text-ember">{recommendationReasonLabel(film.reason)}</span>

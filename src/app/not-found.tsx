@@ -6,7 +6,7 @@ import { Container } from '@/components/ui/primitives';
 export default function NotFound() {
   return (
     <Container size="narrow" className="py-24 text-center">
-      <p className="font-display text-7xl text-ember/70">404</p>
+      <p className="font-display text-7xl text-ember">404</p>
       <h1 className="mt-4 text-3xl">This reel is missing</h1>
       <p className="mx-auto mt-3 max-w-sm text-sm text-muted">
         The page you were after does not exist, was deleted, or is private.

@@ -117,7 +117,7 @@ export function FilmActions({
           aria-pressed={optimistic.watched}
           disabled={pending}
           className={cn(
-            'action-tile flex flex-1 flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-[0.6875rem] font-medium',
+            'action-tile flex flex-1 flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-xs font-medium',
             optimistic.watched
               ? 'border-jade/40 bg-jade/12 text-jade'
               : 'border-line text-muted hover:border-line-strong hover:text-text',
@@ -137,7 +137,7 @@ export function FilmActions({
           aria-pressed={optimistic.liked}
           disabled={pending}
           className={cn(
-            'action-tile flex flex-1 flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-[0.6875rem] font-medium',
+            'action-tile flex flex-1 flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-xs font-medium',
             optimistic.liked
               ? 'border-rose/40 bg-rose/12 text-rose'
               : 'border-line text-muted hover:border-line-strong hover:text-text',
@@ -162,7 +162,7 @@ export function FilmActions({
           aria-pressed={optimistic.inWatchlist}
           disabled={pending}
           className={cn(
-            'action-tile flex flex-1 flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-[0.6875rem] font-medium',
+            'action-tile flex flex-1 flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-xs font-medium',
             optimistic.inWatchlist
               ? 'border-ember/40 bg-ember/12 text-ember'
               : 'border-line text-muted hover:border-line-strong hover:text-text',

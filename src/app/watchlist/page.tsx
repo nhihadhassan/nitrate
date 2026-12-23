@@ -110,7 +110,7 @@ export default async function WatchlistPage({
               footer={
                 <>
                   {movie.runtime ? (
-                    <p className="mt-0.5 text-[0.6875rem] text-dim tabular">
+                    <p className="mt-0.5 text-xs text-dim tabular">
                       {formatRuntime(movie.runtime)}
                     </p>
                   ) : null}

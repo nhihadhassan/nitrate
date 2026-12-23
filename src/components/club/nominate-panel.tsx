@@ -189,7 +189,7 @@ export function NominatePanel({
             ) : null}
 
             {remaining > 0 && pickingOpen ? (
-              <Button variant="iris" size="lg" className="mt-4 w-full justify-center sm:w-auto" onClick={() => openPicker()}>
+              <Button variant="primary" size="lg" className="mt-4 w-full justify-center sm:w-auto" onClick={() => openPicker()}>
                 {mine.length ? 'Pick another movie' : 'Pick your movie'}
               </Button>
             ) : null}
@@ -316,7 +316,7 @@ function PickMovieSheet({
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={pending}>Cancel</Button>
           <Button
-            variant="iris"
+            variant="primary"
             disabled={pending}
             onClick={() => {
               setError(null);
@@ -415,8 +415,8 @@ function QuickPickList({
             >
               <Poster film={{ slug: item.movieId, title: item.title, year: item.year, posterPath: item.posterPath }} size="sm" linked={false} />
               <span className="mt-1.5 block truncate text-xs font-medium group-hover:text-iris">{item.title}</span>
-              <span className="block truncate text-[0.6875rem] text-dim">{item.year ?? ''}</span>
-              {item.reasons?.length ? <span className="mt-0.5 hidden truncate text-[0.625rem] text-iris sm:block">{item.reasons.map(recommendationReasonLabel).join(' · ')}</span> : null}
+              <span className="block truncate text-xs text-dim">{item.year ?? ''}</span>
+              {item.reasons?.length ? <span className="mt-0.5 hidden truncate text-xs text-iris sm:block">{item.reasons.map(recommendationReasonLabel).join(' · ')}</span> : null}
             </button>
           </li>
         ))}

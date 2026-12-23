@@ -23,7 +23,7 @@ export function LifecycleStrip({
 
   return (
     <section aria-label="Where the club is" className="rounded-lg border border-line bg-surface/40 p-4">
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.6875rem] uppercase tracking-wide">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs uppercase tracking-wide">
         {CLUB_STAGES.map((step, index) => {
           const isCurrent = step.key === stage;
           const isPast = index < currentIndex;

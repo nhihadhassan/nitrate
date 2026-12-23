@@ -251,13 +251,13 @@ function ProgressivePosterRail({
               }
             />
             <p className="mt-1.5 truncate text-[0.8125rem] font-medium leading-snug">{film.title}</p>
-            <p className="text-[0.6875rem] text-dim tabular">
+            <p className="text-xs text-dim tabular">
               {film.year ?? ''}
               {film.caption || (showReason && film.reason) ? (
                 <span className="ml-1 text-ember">{film.caption ?? recommendationReasonLabel(film.reason!)}</span>
               ) : null}
             </p>
-            {film.owned ? <p className="mt-0.5 text-[0.6875rem] font-medium text-iris">Owned</p> : null}
+            {film.owned ? <p className="mt-0.5 text-xs font-medium text-iris">Owned</p> : null}
           </li>
         ))}
       </ul>

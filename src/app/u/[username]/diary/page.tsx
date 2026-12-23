@@ -109,7 +109,7 @@ export default async function DiaryPage({
                     {entry.reviewText ? (
                       <Link
                         href={`/review/${entry.id}`}
-                        className="text-[0.6875rem] uppercase tracking-wide text-muted hover:text-ember"
+                        className="text-xs uppercase tracking-wide text-muted hover:text-ember"
                       >
                         Review
                       </Link>
@@ -118,7 +118,7 @@ export default async function DiaryPage({
                       <Badge>{entry.visibility === 'private' ? 'Private' : 'Followers'}</Badge>
                     ) : null}
                     {tags.map((tag) => (
-                      <span key={tag} className="text-[0.6875rem] text-dim">
+                      <span key={tag} className="text-xs text-dim">
                         #{tag}
                       </span>
                     ))}

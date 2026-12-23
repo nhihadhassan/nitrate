@@ -46,7 +46,7 @@ export function JoinClubForm({ initialCode }: { initialCode?: string }) {
           required
           className={inputClass}
         />
-        <Button type="submit" variant="iris" disabled={pending || !code.trim()} className="shrink-0">
+        <Button type="submit" variant="primary" disabled={pending || !code.trim()} className="shrink-0">
           {pending ? 'Joining…' : 'Join'}
         </Button>
       </div>

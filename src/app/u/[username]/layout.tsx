@@ -87,7 +87,7 @@ export default async function ProfileLayout({
                   <p className="mt-0.5 text-sm text-dim">
                     @{profile.username}
                     {access.isFollowedBy && !access.isSelf ? (
-                      <span className="ml-2 rounded-xs border border-line px-1.5 py-0.5 text-[0.625rem] uppercase tracking-wide text-muted">
+                      <span className="ml-2 rounded-xs border border-line px-1.5 py-0.5 text-xs uppercase tracking-wide text-muted">
                         Follows you
                       </span>
                     ) : null}
@@ -173,7 +173,7 @@ export default async function ProfileLayout({
                       {movie.title}
                     </p>
                     {movie.year ? (
-                      <p className="text-[0.6875rem] text-dim tabular">{movie.year}</p>
+                      <p className="text-xs text-dim tabular">{movie.year}</p>
                     ) : null}
                   </li>
                 ))}

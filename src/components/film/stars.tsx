@@ -35,7 +35,7 @@ export function Stars({
   const label = labelPrefix ? `${labelPrefix}: ${ratingLabel(value)}` : ratingLabel(value);
 
   const dims = {
-    xs: 'text-[0.6875rem]',
+    xs: 'text-xs',
     sm: 'text-[0.8125rem]',
     md: 'text-base',
     lg: 'text-2xl',
@@ -203,7 +203,7 @@ export function RatingHistogram({
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[0.625rem] text-dim" aria-hidden>
+      <div className="mt-1 flex justify-between text-xs text-dim" aria-hidden>
         <span>★</span>
         <span>★★★★★</span>
       </div>

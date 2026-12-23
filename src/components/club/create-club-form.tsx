@@ -188,7 +188,7 @@ export function CreateClubForm() {
       </fieldset>
 
       <div className="flex justify-end border-t border-line pt-5">
-        <Button type="submit" variant="iris" size="lg" disabled={pending || name.trim().length < 2}>
+        <Button type="submit" variant="primary" size="lg" disabled={pending || name.trim().length < 2}>
           {pending ? 'Creating…' : 'Create club'}
         </Button>
       </div>

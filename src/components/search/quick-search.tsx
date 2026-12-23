@@ -199,7 +199,7 @@ export function QuickSearch({
             aria-label="Search"
             className="h-12 min-w-0 w-full bg-transparent text-base text-text placeholder:text-dim focus:outline-none sm:text-[0.9375rem]"
           />
-          <kbd className="hidden shrink-0 rounded-xs border border-line px-1.5 py-0.5 text-[0.625rem] text-dim sm:block">
+          <kbd className="hidden shrink-0 rounded-xs border border-line px-1.5 py-0.5 text-xs text-dim sm:block">
             esc
           </kbd>
         </div>
@@ -286,7 +286,7 @@ function Thumb({ item }: { item: SuggestItem }) {
       <span
         aria-hidden
         className={cn(
-          'flex h-10 w-7 shrink-0 items-center justify-center rounded-xs bg-surface text-[0.625rem] text-dim',
+          'flex h-10 w-7 shrink-0 items-center justify-center rounded-xs bg-surface text-xs text-dim',
           item.shape === 'avatar' || item.shape === 'profile' ? 'h-8 w-8 rounded-full' : '',
         )}
       >

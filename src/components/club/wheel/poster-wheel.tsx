@@ -210,7 +210,7 @@ export function PosterWheel({
         }}
       >
         {hubLabel ? (
-          <span className="px-2 font-display text-[0.6rem] leading-tight text-muted line-clamp-2">
+          <span className="px-2 font-display text-xs leading-tight text-muted line-clamp-2">
             {hubLabel}
           </span>
         ) : null}

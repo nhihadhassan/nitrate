@@ -68,7 +68,7 @@ export function Poster({
           <span className="font-display text-[0.9375rem] leading-tight text-text/90 line-clamp-4">
             {film.title}
           </span>
-          {film.year ? <span className="text-[0.6875rem] text-dim tabular">{film.year}</span> : null}
+          {film.year ? <span className="text-xs text-dim tabular">{film.year}</span> : null}
         </span>
       )}
     </span>
@@ -132,7 +132,7 @@ export function PosterCard({
         >
           {film.title}
         </Link>
-        {film.year ? <p className="text-[0.6875rem] text-dim tabular">{film.year}</p> : null}
+        {film.year ? <p className="text-xs text-dim tabular">{film.year}</p> : null}
         {footer}
       </div>
     </div>

@@ -124,7 +124,7 @@ export function Wheel({
           return (
             <span
               key={segment.nominationId}
-              className="absolute text-center text-[0.6875rem] font-semibold leading-tight text-black/85"
+              className="absolute text-center text-xs font-semibold leading-tight text-black/85"
               style={{
                 left: `${50 + (Math.cos(radians) * radius * 100) / size}%`,
                 top: `${50 + (Math.sin(radians) * radius * 100) / size}%`,

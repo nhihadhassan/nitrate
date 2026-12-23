@@ -123,7 +123,7 @@ function ScopeLink({ href, active, children }: { href: string; active: boolean; 
 }
 
 function Metric({ label, value, href }: { label: string; value: string | number; href?: string }) {
-  const content = <><dd className="font-display text-4xl tabular">{value}</dd><dt className="mt-1 text-[0.6875rem] uppercase tracking-[0.14em] text-dim">{label}</dt></>;
+  const content = <><dd className="font-display text-4xl tabular">{value}</dd><dt className="mt-1 text-xs uppercase tracking-[0.14em] text-dim">{label}</dt></>;
   return <div>{href ? <Link href={href} className="block hover:text-ember">{content}</Link> : content}</div>;
 }
 

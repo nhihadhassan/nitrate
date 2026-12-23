@@ -117,7 +117,7 @@ function Shelf({
           {title}
         </h2>
         {films.length ? (
-          <Link href={href} className="text-[0.6875rem] text-muted hover:text-ember">
+          <Link href={href} className="text-xs text-muted hover:text-ember">
             All
           </Link>
         ) : null}
@@ -134,7 +134,7 @@ function Shelf({
       ) : (
         <Link
           href={href}
-          className="mt-2.5 flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-md border border-dashed border-line text-center text-[0.6875rem] text-dim hover:border-ember/50 hover:text-muted"
+          className="mt-2.5 flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-md border border-dashed border-line text-center text-xs text-dim hover:border-ember/50 hover:text-muted"
         >
           {addLabel ? <PlusIcon className="h-4 w-4" /> : null}
           <span className="px-2 leading-tight">{addLabel ?? emptyLabel}</span>

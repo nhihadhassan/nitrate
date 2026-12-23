@@ -611,7 +611,7 @@ export function WheelExperience({
         description="Choose the movies your group agreed on. Saving replaces the current pool and closes picks."
         size="md"
         footer={(
-          <Button variant="iris" size="lg" className="w-full justify-center" disabled={pending || poolFilms.length < 2} onClick={savePool}>
+          <Button variant="primary" size="lg" className="w-full justify-center" disabled={pending || poolFilms.length < 2} onClick={savePool}>
             {pending ? 'Saving…' : `Save ${poolFilms.length} movies and close picks`}
           </Button>
         )}
@@ -692,7 +692,7 @@ function ReactionButton({
           {icons[reaction]}
           {labels[reaction]}
         </span>
-        {count ? <span className="mt-0.5 text-[0.6875rem] text-dim tabular">{count}</span> : null}
+        {count ? <span className="mt-0.5 text-xs text-dim tabular">{count}</span> : null}
       </button>
     </Press>
   );

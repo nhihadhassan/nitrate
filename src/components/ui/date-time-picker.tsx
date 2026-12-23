@@ -287,7 +287,7 @@ export function DateTimePicker({
 
           <div className="grid grid-cols-7 gap-0.5" aria-hidden>
             {WEEKDAYS.map((day, index) => (
-              <span key={index} className="py-1 text-center text-[0.65rem] font-medium uppercase tracking-wider text-dim">
+              <span key={index} className="py-1 text-center text-xs font-medium uppercase tracking-wider text-dim">
                 {day}
               </span>
             ))}

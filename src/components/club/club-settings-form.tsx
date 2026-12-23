@@ -231,7 +231,7 @@ export function ClubSettingsForm({
         </Field>
 
         <div className="flex justify-end">
-          <Button type="submit" variant="iris" disabled={pending}>
+          <Button type="submit" variant="primary" disabled={pending}>
             {pending ? 'Saving…' : 'Save changes'}
           </Button>
         </div>

@@ -47,7 +47,7 @@ export function WheelPanel({
           </div>
           <p className="mt-1 text-sm text-muted">{spun ? `Tap to reveal ${inlineSelectionLabel(selectionMovieLabel)}.` : `${pluralize(contenders.length, 'movie')} in. One movie night.`}</p>
         </div>
-        <Button asChild variant="iris" size="lg"><Link href={href}>{spun ? 'Reveal result' : canSpin && allMembersPicked ? 'Open the wheel' : 'View picks'}</Link></Button>
+        <Button asChild variant="primary" size="lg"><Link href={href}>{spun ? 'Reveal result' : canSpin && allMembersPicked ? 'Open the wheel' : 'View picks'}</Link></Button>
       </div>
     </div>
   );

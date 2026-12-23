@@ -56,7 +56,7 @@ export function TonightHand({
                 }
                 footer={(
                   <>
-                    <p className="mt-0.5 text-[0.6875rem] text-dim">
+                    <p className="mt-0.5 text-xs text-dim">
                       {movie.runtime ? formatRuntime(movie.runtime) : 'Runtime unknown'}
                       {atHome.length ? ` · ${atHome.slice(0, 2).map((provider) => provider.name).join(', ')}` : ''}
                     </p>
