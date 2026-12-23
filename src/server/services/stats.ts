@@ -251,12 +251,13 @@ export async function getPersonalRecap(userId: string, year: number): Promise<Pe
     .slice(0, 6);
   const [clubContribution] = await db.execute<{ screenings: number; picks: number; ratings: number }>(sql`
     select
-      count(distinct a.screening_id) filter (where a.attended)::int as screenings,
+      count(distinct s.id)::int as screenings,
       count(distinct n.id)::int as picks,
       count(distinct cr.id)::int as ratings
     from nitrate.users u
     left join nitrate.attendances a on a.user_id = u.id and a.attended
-      and extract(year from a.created_at) = ${year}
+    left join nitrate.screenings s on s.id = a.screening_id and s.status = 'completed'
+      and extract(year from s.completed_at) = ${year}
     left join nitrate.nominations n on n.nominated_by_user_id = u.id
       and extract(year from n.created_at) = ${year}
     left join nitrate.club_ratings cr on cr.user_id = u.id

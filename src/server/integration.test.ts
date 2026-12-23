@@ -15,6 +15,7 @@ import {
   importBatches,
   importRows,
   listActivity,
+  moderationActions,
   movies,
   nominations,
   ownershipCopies,
@@ -41,6 +42,7 @@ import {
   closeVoting,
   closePicks,
   completeScreening,
+  setClubMemberPermissions,
   confirmScreeningPollOption,
   createScreeningPoll,
   confirmAttendance,
@@ -77,6 +79,7 @@ import { getHomeFeed } from '@/server/services/feed';
 import { logFilm, updateFilmState } from '@/server/services/films';
 import { addOwnershipCopy, getOwnershipForMovie, removeOwnershipCopy } from '@/server/services/ownership';
 import { getDiary, getProfileStats } from '@/server/services/profile';
+import { getPersonalRecap } from '@/server/services/stats';
 import { search } from '@/server/services/search';
 import { createPersonalRecapShare, getPublicShareSnapshot, revokeShareSnapshot } from '@/server/services/shares';
 import {
@@ -170,6 +173,11 @@ suite('nitrate integration', () => {
 
   afterAll(async () => {
     for (const id of created.clubIds) await db.delete(clubs).where(eq(clubs.id, id));
+    // The audit log restricts deleting its actors on purpose; the app only ever
+    // soft-deletes accounts, so clear this run's entries before its users.
+    for (const id of created.userIds) {
+      await db.delete(moderationActions).where(eq(moderationActions.actorUserId, id));
+    }
     for (const id of created.userIds) await db.delete(users).where(eq(users.id, id));
     for (const id of created.movieIds) await db.delete(movies).where(eq(movies.id, id));
   }, 60_000);
@@ -269,10 +277,11 @@ suite('nitrate integration', () => {
 
   it('computes profile statistics from real data', async () => {
     const stats = await getProfileStats(alex.id);
-    expect(stats.filmCount).toBe(1);
-    expect(stats.diaryCount).toBe(2);
+    // Heat twice (now a 10) and Stalker once (a 9).
+    expect(stats.filmCount).toBe(2);
+    expect(stats.diaryCount).toBe(3);
     expect(stats.rewatchCount).toBe(1);
-    expect(stats.averageRating).toBe(10);
+    expect(stats.averageRating).toBe(9.5);
   });
 
   it('stores only a hashed recap token and revokes the public snapshot', async () => {
@@ -583,6 +592,32 @@ suite('nitrate integration', () => {
     expect(posts).toBeGreaterThan(0);
   }, 120_000);
 
+  it('counts club nights in a recap by the year the screening was completed', async () => {
+    const [screening] = await db.select().from(screenings).where(eq(screenings.clubId, club.id));
+    const contribution = async (userId: string, year: number) =>
+      (await getPersonalRecap(userId, year)).clubContribution;
+    const thisYear = screening.completedAt!.getFullYear();
+
+    // Maya attended, picked and rated; Noor picked and rated but was not there.
+    expect(await contribution(maya.id, thisYear)).toEqual({ screenings: 1, picks: 1, ratings: 1 });
+    expect(await contribution(noor.id, thisYear)).toEqual({ screenings: 0, picks: 1, ratings: 1 });
+
+    // Confirming attendance later must not move the night into another year.
+    await db
+      .update(screenings)
+      .set({ completedAt: new Date('2020-06-15T12:00:00Z') })
+      .where(eq(screenings.id, screening.id));
+    try {
+      expect(await contribution(maya.id, 2020)).toEqual({ screenings: 1, picks: 0, ratings: 0 });
+      expect(await contribution(maya.id, thisYear)).toEqual({ screenings: 0, picks: 1, ratings: 1 });
+    } finally {
+      await db
+        .update(screenings)
+        .set({ completedAt: screening.completedAt })
+        .where(eq(screenings.id, screening.id));
+    }
+  }, 30_000);
+
   it('refuses club actions from non-members', async () => {
     const outsider = await makeUser('outsider');
     await expect(requireMembership(club.id, outsider.id)).rejects.toThrow(/not a member/i);
@@ -619,7 +654,7 @@ suite('nitrate integration', () => {
     ).toBe(true);
     const suggested = intelligence.shortlist.find((s) => s.movie.id === stalker.id);
     expect(suggested).toBeDefined();
-    expect(suggested?.reasons).toContain('Already in Movie Ideas');
+    expect(suggested?.reasons).toContainEqual({ kind: 'club_interest', count: 1 });
   }, 30_000);
 
   it('does not suggest a film that is already picked in the current round', async () => {
@@ -686,7 +721,7 @@ suite('nitrate integration', () => {
     expect(rows.filter((row) => row.withdrawnAt === null)).toHaveLength(1);
   }, 30_000);
 
-  it('requires an admin decision before an incomplete expired wheel round can continue', async () => {
+  it('lets only a wheel manager continue an incomplete round once its deadline passes', async () => {
     const deadlineClub = await createClub({
       ownerId: alex.id,
       name: `Deadline Club ${tag}`,
@@ -711,14 +746,19 @@ suite('nitrate integration', () => {
     const second = await makeMovie('Deadline Second', 2002);
     await nominate({ roundId: round.id, userId: alex.id, movieId: first.id, pitch: null });
     await nominate({ roundId: round.id, userId: maya.id, movieId: second.id, pitch: null });
+    // Noor has not picked and there is still time, so not even the owner may spin.
+    await expect(spinWheel(round.id, alex.id)).rejects.toThrow(/wait for every member/i);
+    await expect(closePicks(round.id, maya.id)).rejects.toThrow(/do not have permission/i);
+    expect((await closePicks(round.id, alex.id)).picksClosedAt).not.toBeNull();
+
+    // Undo the early close, so that only the expired deadline is left.
     await db
       .update(selectionRounds)
-      .set({ nominationsCloseAt: new Date(Date.now() - 1_000) })
+      .set({ picksClosedAt: null, nominationsCloseAt: new Date(Date.now() - 1_000) })
       .where(eq(selectionRounds.id, round.id));
 
-    await expect(spinWheel(round.id, maya.id)).rejects.toThrow(/admin to close/i);
-    await closePicks(round.id, alex.id);
-    const resolved = await spinWheel(round.id, maya.id);
+    await expect(spinWheel(round.id, maya.id)).rejects.toThrow(/do not have permission/i);
+    const resolved = await spinWheel(round.id, alex.id);
     expect(resolved.winner).not.toBeNull();
   }, 30_000);
 
@@ -800,6 +840,9 @@ suite('nitrate integration', () => {
     const afterFailedChange = await getRoundNominations(round.id, alex.id);
     expect(afterFailedChange.nominations.some((pick) => pick.movie.id === blade.id)).toBe(true);
 
+    // Spinning is a granted permission, not something every member can do.
+    await expect(spinWheel(round.id, maya.id)).rejects.toThrow(/do not have permission/i);
+    await setClubMemberPermissions(wheelClub.id, alex.id, maya.id, ['start_wheel']);
     const first = await spinWheel(round.id, maya.id);
     expect(first.alreadySpun).toBe(false);
     expect(first.winner).not.toBeNull();
@@ -809,7 +852,7 @@ suite('nitrate integration', () => {
     // The winner must be the segment the client will animate to.
     expect(first.order[first.winnerIndex].nominationId).toBe(first.winner!.nominationId);
 
-    // Spinning again must replay, never re-roll — by anyone, from any tab.
+    // Spinning again must replay, never re-roll — by either manager, from any tab.
     const second = await spinWheel(round.id, alex.id);
     expect(second.alreadySpun).toBe(true);
     expect(second.winner!.movie.id).toBe(first.winner!.movie.id);
@@ -835,7 +878,7 @@ suite('nitrate integration', () => {
   }, 60_000);
 
   it('delivers queued mail through the transport and marks it sent', async () => {
-    // No RESEND_API_KEY in tests, so this exercises the console transport —
+    // test/setup-db.ts drops RESEND_API_KEY, so this exercises the console transport —
     // the queue, claim and status transitions are the same either way.
     const before = await db
       .select()
@@ -854,7 +897,7 @@ suite('nitrate integration', () => {
     expect(stillQueued).toHaveLength(0);
   }, 60_000);
 
-  it('renders a winner email with the film in both HTML and plain text', () => {
+  it('announces a finished wheel by email without spoiling the winner', () => {
     const email = wheelWinnerEmail({
       clubName: 'Thursday Night Pictures',
       clubSlug: 'thursday-night-pictures',
@@ -867,13 +910,18 @@ suite('nitrate integration', () => {
       recipientName: 'Alex',
     });
 
-    expect(email.subject).toContain('The Thing');
-    expect(email.html).toContain('The Thing (1982)');
-    expect(email.html).toContain('/club/thursday-night-pictures');
+    expect(email.subject).toContain('Thursday Night Pictures');
     // Plain text must stand on its own for clients that block HTML.
-    expect(email.text).toContain('The Thing (1982)');
-    expect(email.text).toContain('Maya');
-    expect(email.text).toContain('4 picks');
+    for (const body of [email.html, email.text]) {
+      expect(body).toContain('/club/thursday-night-pictures');
+      expect(body).toContain('4 picks');
+    }
+    // The reveal happens in the club, so nothing here may give the film away.
+    for (const part of [email.subject, email.html, email.text]) {
+      expect(part).not.toContain('The Thing');
+      expect(part).not.toContain('the-thing-1982');
+      expect(part).not.toContain('Maya');
+    }
   });
 
   it('escapes club names so a title cannot inject markup into an email', () => {
