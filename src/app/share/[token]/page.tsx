@@ -6,7 +6,7 @@ import { Container } from '@/components/ui/primitives';
 import { getPublicShareSnapshot } from '@/server/services/shares';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Shared Nitrate story', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Shared Reel Talk story', robots: { index: false, follow: false } };
 
 export default async function SharedStoryPage({ params }: { params: Promise<{ token: string }> }) {
   const snapshot = await getPublicShareSnapshot((await params).token).catch(() => null);

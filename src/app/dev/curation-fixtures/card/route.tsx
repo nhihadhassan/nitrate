@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const fixture = syntheticCurationState(new URL(request.url).searchParams.get('state') ?? 'normal');
   if (fixture.unavailable) return new NextResponse(null, { status: 404 });
   return storyCard({
-    eyebrow: 'A shared list on Nitrate',
+    eyebrow: 'A shared list on Reel Talk',
     title: fixture.title,
     subtitle: fixture.description,
     metrics: [

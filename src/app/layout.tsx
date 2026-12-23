@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    apple: [{ url: '/api/pwa-icon/192', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/api/pwa-icon/192?v=2', sizes: '192x192', type: 'image/png' }],
   },
 };
 

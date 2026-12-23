@@ -129,7 +129,7 @@ export default async function ExplorePage() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'ItemList',
-          name: 'Trending films on Nitrate',
+          name: 'Trending films on Reel Talk',
           url: new URL('/explore', env.siteUrl).toString(),
           itemListElement: rails.trending.slice(0, 12).map((film, index) => ({
             '@type': 'ListItem',
@@ -348,7 +348,7 @@ export default async function ExplorePage() {
                 href="/signup"
                 className="inline-flex min-h-11 items-center rounded-md bg-ember px-4 py-2 text-sm font-medium text-inverse hover:bg-ember-soft"
               >
-                Join Nitrate
+                Join Reel Talk
               </Link>
             }
           />

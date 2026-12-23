@@ -18,21 +18,21 @@
  */
 export const BRAND = {
   /** Full name. Used wherever there is room to say it properly. */
-  name: 'Nitrate',
-  /** For tight spots like the top navigation. Same word here — it is short. */
-  short: 'Nitrate',
+  name: 'Reel Talk',
+  /** For tight spots like the top navigation. Same words here — they are short. */
+  short: 'Reel Talk',
   /** Logo mark and favicons. */
-  initials: 'N',
+  initials: 'RT',
   /** The three layers the product is built on, in six words. */
   tagline: 'Your films. Their films. Our films.',
   description:
-    'Nitrate is a film diary that gets better with people in it. Track what you watch, follow the taste you trust, and run a Movie Club that decides together.',
+    'Reel Talk is a film diary that gets better with people in it. Track what you watch, follow the taste you trust, and run a Movie Club that decides together.',
   /** One line for places that need to explain Movie Clubs specifically. */
   clubsPitch:
     'A Movie Club keeps future ideas, helps everyone pick the next movie, plans the night and remembers everything you watched together.',
 } as const;
 
-/** `Some Page · Nitrate` */
+/** `Some Page · Reel Talk` */
 export const titleTemplate = `%s · ${BRAND.name}`;
 
 /**

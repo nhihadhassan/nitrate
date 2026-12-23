@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
-  description: 'How Nitrate collects, protects and shares account and film activity data.',
+  description: 'How Reel Talk collects, protects and shares account and film activity data.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         poster images from TMDB&apos;s image CDN. We do not send TMDB your identity or your ratings.
       </p>
       <p>
-        Vercel hosts Nitrate, Supabase holds the database and Resend delivers any email Nitrate
+        Vercel hosts Reel Talk, Supabase holds the database and Resend delivers any email Reel Talk
         sends you. GIFs in club discussions come from Tenor. These companies may process information
         outside Canada.
       </p>

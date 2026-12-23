@@ -6,7 +6,7 @@ export function SnapshotStory({ snapshot }: { snapshot: ShareSnapshot }) {
     const recap = snapshot.payload;
     return (
       <article className="mx-auto max-w-5xl space-y-10">
-        <header><p className="eyebrow text-ember">A shared Nitrate recap</p><h1 className="mt-3 text-5xl sm:text-7xl">{recap.title}</h1><p className="mt-4 max-w-2xl text-lg text-muted">{recap.closingLine}</p></header>
+        <header><p className="eyebrow text-ember">A shared Reel Talk recap</p><h1 className="mt-3 text-5xl sm:text-7xl">{recap.title}</h1><p className="mt-4 max-w-2xl text-lg text-muted">{recap.closingLine}</p></header>
         <p className="font-display text-4xl">{recap.stats.uniqueFilms} films · {Math.round(recap.stats.runtimeMinutes / 60)} hours · {recap.stats.rewatches} rewatches</p>
         {recap.collage.length ? <PosterGrid>{recap.collage.map((film, index) => <Poster key={`${film.movieId}-${index}`} film={film} size="sm" />)}</PosterGrid> : null}
       </article>

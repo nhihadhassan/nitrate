@@ -61,7 +61,7 @@ export function SignupForm({ inviteCode, next }: { inviteCode?: string; next?: s
         label="Username"
         htmlFor="username"
         error={fields.username}
-        hint={username ? `nitrate.app/@${username}` : 'Letters, numbers and underscores.'}
+        hint={username ? `@${username}` : 'Letters, numbers and underscores.'}
       >
         <input
           id="username"

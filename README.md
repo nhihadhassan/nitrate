@@ -1,13 +1,14 @@
-# Nitrate
+# Reel Talk
 
 **Your films. Their films. Our films.**
 
-Nitrate is a social film diary and Movie Club app. Track films, keep reviews and
+Reel Talk is a social film diary and Movie Club app. Track films, keep reviews and
 lists, discover people with shared taste, and organize a group from movie ideas
 through picks, a wheel or vote, scheduling, and post-film discussion.
 
-The local folder is still named **LetterCube**; the product, repository and
-hosting project are **Nitrate**. Product copy comes from `src/lib/brand.ts`.
+The local folder is still named **LetterCube**; the product is
+**Reel Talk**, while the repository and hosting project keep the older name
+**Nitrate**. Product copy comes from `src/lib/brand.ts`.
 
 [Live app](https://nitrate-iota.vercel.app) ·
 [GitHub](https://github.com/nhihadhassan/nitrate)

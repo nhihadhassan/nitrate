@@ -88,7 +88,7 @@ export function syntheticHistorySnapshot(state: string): ShareSnapshot | null {
   if (state === 'recap-imported') {
     const imported = recap(24);
     imported.title = 'An imported history, made yours';
-    imported.closingLine = 'Imported dates and ratings use the same recap rules as entries logged in Nitrate.';
+    imported.closingLine = 'Imported dates and ratings use the same recap rules as entries logged in Reel Talk.';
     return { version: 1, kind: 'personal_recap', createdAt, payload: imported };
   }
   if (state === 'yearbook') return { version: 1, kind: 'club_yearbook', createdAt, payload: yearbook };

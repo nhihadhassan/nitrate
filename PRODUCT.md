@@ -9,11 +9,11 @@ Social film diary and Movie Club application
 
 ## Users
 
-Film lovers and friend groups use Nitrate on desktop and mobile to discover films, keep a personal diary, publish reviews and lists, follow one another, and run recurring movie clubs. They are usually browsing artwork, making a quick state change such as rating or saving a film, or coordinating a shared decision with friends.
+Film lovers and friend groups use Reel Talk on desktop and mobile to discover films, keep a personal diary, publish reviews and lists, follow one another, and run recurring movie clubs. They are usually browsing artwork, making a quick state change such as rating or saving a film, or coordinating a shared decision with friends.
 
 ## Product Purpose
 
-Nitrate brings personal film tracking and social movie-night planning into one coherent product. It should make everyday film discovery and logging fast, while making communal moments such as voting, spinning the club wheel, revealing ratings, and choosing the next screening feel memorable.
+Reel Talk brings personal film tracking and social movie-night planning into one coherent product. It should make everyday film discovery and logging fast, while making communal moments such as voting, spinning the club wheel, revealing ratings, and choosing the next screening feel memorable.
 
 ## Brand Personality
 

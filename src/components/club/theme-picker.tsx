@@ -21,7 +21,7 @@ function suggestionLabelText(label: ThemeSuggestionLabel, monthName: string): st
     case 'based-on-club':
       return 'Based on your club';
     case 'popular':
-      return 'Popular on Nitrate';
+      return 'Popular on Reel Talk';
     case 'trending':
       return 'Trending';
   }

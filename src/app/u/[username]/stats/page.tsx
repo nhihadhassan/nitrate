@@ -96,7 +96,7 @@ export default async function StatsPage({
 
       {stats.opinionOutliers.length ? (
         <section className="border-t border-line pt-9">
-          <SectionHeading title="Where your opinion wandered" subtitle="Films where your rating most clearly differed from Nitrate’s current community average. A difference is shown only after three community ratings." />
+          <SectionHeading title="Where your opinion wandered" subtitle="Films where your rating most clearly differed from Reel Talk’s current community average. A difference is shown only after three community ratings." />
           <ul className="divide-y divide-line">
             {stats.opinionOutliers.map((film) => (
               <li key={film.movieId} className="flex items-baseline justify-between gap-4 py-3 text-sm">

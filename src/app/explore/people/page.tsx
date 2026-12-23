@@ -11,7 +11,7 @@ import { getSuggestedUsers } from '@/server/services/profile';
 
 export const metadata: Metadata = {
   title: 'Find people',
-  description: 'Find film lovers and friends to follow on Nitrate.',
+  description: 'Find film lovers and friends to follow on Reel Talk.',
   robots: { index: false, follow: false },
 };
 export const dynamic = 'force-dynamic';

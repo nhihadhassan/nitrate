@@ -21,7 +21,7 @@ export async function generateMetadata({
   const filtered = Object.values(filters).some(Boolean);
   return {
     title: 'Browse films',
-    description: 'Browse films by genre, decade, popularity, rating or release date on Nitrate.',
+    description: 'Browse films by genre, decade, popularity, rating or release date on Reel Talk.',
     alternates: { canonical: '/films' },
     robots: filtered ? { index: false, follow: true } : undefined,
   };

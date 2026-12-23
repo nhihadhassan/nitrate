@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Nitrate: Your films. Their films. Our films.';
+export const alt = 'Reel Talk: Your films. Their films. Our films.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -38,9 +38,9 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            N
+            R
           </div>
-          <div style={{ display: 'flex', fontSize: 48, letterSpacing: -1 }}>Nitrate</div>
+          <div style={{ display: 'flex', fontSize: 48, letterSpacing: -1 }}>Reel Talk</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>

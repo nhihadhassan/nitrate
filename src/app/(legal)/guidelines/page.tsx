@@ -3,7 +3,7 @@ import { BRAND } from '@/lib/brand';
 
 export const metadata: Metadata = {
   title: 'Community guidelines',
-  description: 'How we expect people to behave on Nitrate.',
+  description: 'How we expect people to behave on Reel Talk.',
   alternates: { canonical: '/guidelines' },
 };
 

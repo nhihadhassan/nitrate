@@ -16,7 +16,7 @@ import { getMovieRecommendationContext } from '@/server/services/discovery';
 
 export const metadata: Metadata = {
   title: 'Search',
-  description: 'Search Nitrate for films, cast and crew, members, lists and Movie Clubs.',
+  description: 'Search Reel Talk for films, cast and crew, members, lists and Movie Clubs.',
   robots: { index: false, follow: false },
 };
 export const dynamic = 'force-dynamic';

@@ -21,6 +21,6 @@ export async function GET() {
       },
     });
   } catch {
-    return NextResponse.json({ error: 'Sign in to export your Nitrate data.' }, { status: 401 });
+    return NextResponse.json({ error: 'Sign in to export your Reel Talk data.' }, { status: 401 });
   }
 }

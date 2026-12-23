@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description: movie.overview
       ? truncate(movie.overview, 200)
-      : `See details, reviews and film activity for ${title} on Nitrate.`,
+      : `See details, reviews and film activity for ${title} on Reel Talk.`,
     alternates: { canonical: filmHref(movie) },
     robots: movie.adult ? { index: false, follow: false } : undefined,
     openGraph: {
@@ -575,7 +575,7 @@ function YourStanding({
 }
 
 /**
- * Everyone on Nitrate, not any one club. The distinction matters enough to be
+ * Everyone on Reel Talk, not any one club. The distinction matters enough to be
  * in the label: a club's own rating lives in its own panel.
  */
 function CommunityRating({

@@ -126,7 +126,7 @@ export default async function ScreeningPage({
     end: new Date(
       screening.scheduledAt.getTime() + (movie.runtime && movie.runtime > 0 ? movie.runtime : 120) * 60_000,
     ),
-    description: `${club.name} on Nitrate.\n${env.siteUrl}/club/${club.slug}/screening/${screening.id}`,
+    description: `${club.name} on Reel Talk.\n${env.siteUrl}/club/${club.slug}/screening/${screening.id}`,
     location: screening.location ?? undefined,
   });
 

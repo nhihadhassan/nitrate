@@ -48,9 +48,9 @@ export function AccountSettings({
       </section>
 
       <section>
-        <h2 className="text-xl">Install Nitrate</h2>
+        <h2 className="text-xl">Install Reel Talk</h2>
         <p className="mt-1.5 text-sm text-muted">
-          Add Nitrate to your home screen for a full-screen app experience. Personal data still requires a connection.
+          Add Reel Talk to your home screen for a full-screen app experience. Personal data still requires a connection.
         </p>
         <InstallNitrate />
       </section>
@@ -95,10 +95,10 @@ export function AccountSettings({
           download
           className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-ember px-4 text-sm font-semibold text-canvas transition-opacity hover:opacity-90"
         >
-          Download my Nitrate archive
+          Download my Reel Talk archive
         </a>
         <p className="mt-2 text-xs leading-relaxed text-dim">
-          A private ZIP with versioned Nitrate JSON, readable CSVs, Letterboxd-compatible files, your club contributions, and a manifest.
+          A private ZIP with versioned Reel Talk JSON, readable CSVs, Letterboxd-compatible files, your club contributions, and a manifest.
         </p>
       </section>
 

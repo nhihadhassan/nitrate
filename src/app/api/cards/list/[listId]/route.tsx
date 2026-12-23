@@ -13,7 +13,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ lis
     const response = await storyCard({
       eyebrow: `A list by ${detail.owner.displayName}`,
       title: detail.list.title,
-      subtitle: detail.list.description ?? `${detail.items.length} films curated on Nitrate.`,
+      subtitle: detail.list.description ?? `${detail.items.length} films curated on Reel Talk.`,
       metrics: [
         { label: 'films', value: String(detail.items.length) },
         { label: 'likes', value: String(detail.list.likeCount) },
@@ -26,7 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ lis
         posterPath: item.movie.posterPath,
       })),
     });
-    response.headers.set('Content-Disposition', `attachment; filename="nitrate-list-${detail.list.slug}.png"`);
+    response.headers.set('Content-Disposition', `attachment; filename="reel-talk-list-${detail.list.slug}.png"`);
     response.headers.set('X-Robots-Tag', 'noindex');
     return response;
   } catch {
