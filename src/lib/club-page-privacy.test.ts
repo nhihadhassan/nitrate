@@ -29,7 +29,7 @@ describe('club page privacy', () => {
       return;
     }
     expect(source).toMatch(
-      /if \(!canViewClub\(club, membership\)\) return null;|membership\??\.status !== 'active'\)|if \(!isMember\)|if \(!isAdmin\)/,
+      /if \(!canViewClub\(club, membership\)\) return null;|membership\??\.status !== 'active'[) ]|if \(!isMember\)|if \(!isAdmin\)/,
     );
   });
 });
