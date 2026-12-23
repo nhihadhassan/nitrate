@@ -35,9 +35,14 @@ export function AppShell({
   );
 }
 
-const MORE_PROJECTS = [
+/** This site has no link: it is listed as the one you are on. */
+const PROJECTS: { href?: string; label: string }[] = [
+  { label: 'Reel Talk, film diary' },
   { href: 'https://geomaster.nhihadhassan.ca', label: 'GeoMaster, geography game' },
   { href: 'https://bhalo.nhihadhassan.ca', label: 'Bhalo, language lessons' },
+  { href: 'https://encore.nhihadhassan.ca', label: 'Encore, concert journal' },
+  { href: 'https://fairshare.nhihadhassan.ca', label: 'FairShare, shared expenses' },
+  { href: 'https://budgetbuddy.nhihadhassan.ca', label: 'BudgetBuddy, spending tracker' },
 ];
 
 /** Full-height tap targets, except where there is room and a mouse. */
@@ -108,26 +113,32 @@ function SiteFooter() {
         </p>
       </div>
 
-      <div className="mx-auto mt-8 flex max-w-6xl flex-col border-t border-line pt-3 text-[0.8125rem] md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-8">
+      <div className="mx-auto mt-8 flex max-w-6xl flex-col border-t border-line pt-3 text-[0.8125rem] md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-8">
         <a
           href="https://www.nhihadhassan.ca"
           className={`${TAP_TARGET} self-start font-medium underline decoration-current/45 decoration-1 underline-offset-4 hover:text-ember-soft hover:decoration-current md:self-auto`}
         >
           Made by Nhihad Hassan, Toronto photographer
         </a>
-        <div className="mt-1 text-muted md:mt-0 md:flex md:flex-wrap md:items-center md:gap-x-5">
-          <p id="more-projects" className="eyebrow pt-2 md:pt-0">
-            More projects
+        <div className="mt-1 text-muted md:mt-0 md:flex md:items-start md:gap-x-5">
+          <p id="projects" className="eyebrow pt-2 md:flex md:min-h-11 md:items-center md:pt-0">
+            Projects
           </p>
-          <ul aria-labelledby="more-projects" className="md:flex md:flex-wrap md:gap-x-5">
-            {MORE_PROJECTS.map((project) => (
-              <li key={project.href}>
-                <a
-                  href={project.href}
-                  className={`${TAP_TARGET} underline-offset-4 hover:text-ember-soft hover:underline`}
-                >
-                  {project.label}
-                </a>
+          <ul aria-labelledby="projects" className="grid grid-cols-2 gap-x-5 sm:grid-cols-3">
+            {PROJECTS.map(({ href, label }) => (
+              <li key={label}>
+                {href ? (
+                  <a
+                    href={href}
+                    className={`${TAP_TARGET} underline-offset-4 hover:text-ember-soft hover:underline`}
+                  >
+                    {label}
+                  </a>
+                ) : (
+                  <span aria-current="true" className={`${TAP_TARGET} font-medium text-text`}>
+                    {label}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
