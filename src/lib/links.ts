@@ -52,6 +52,23 @@ export function screeningHref(club: { slug: string }, screening: { id: string })
   return `${clubHref(club)}/screening/${screening.id}`;
 }
 
+/**
+ * A `next` or `returnTo` value from the address bar, or null unless it stays on
+ * this site. Checking for a leading slash is not enough: browsers read
+ * `//host` and `/\host` as another site.
+ */
+export function internalPath(value: string | null | undefined): string | null {
+  if (!value?.startsWith('/')) return null;
+  const base = 'http://internal.invalid';
+  try {
+    const url = new URL(value, base);
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    return url.origin === base && !path.startsWith('//') ? path : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Sends someone through auth and back to where they were trying to go. */
 export function loginHref(next?: string): string {
   return next ? `/login?next=${encodeURIComponent(next)}` : '/login';

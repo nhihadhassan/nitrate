@@ -9,6 +9,8 @@ import { ClubIcon, CompassIcon, HomeIcon, PlusIcon, UserIcon } from '@/component
 import { Avatar } from '@/components/user/avatar';
 import { cn } from '@/lib/utils';
 
+const AUTH_PAGES = ['/login', '/signup', '/forgot-password', '/reset-password'];
+
 /**
  * Mobile-first primary navigation. Logging sits in the middle as a raised
  * action because it is the thing people come back to do every day.
@@ -17,7 +19,7 @@ export function BottomNav({ user, unreadCount }: { user: NavUser | null; unreadC
   const pathname = usePathname();
   const { open } = useLogDialog();
 
-  if (pathname.startsWith('/onboarding') || pathname === '/login' || pathname === '/signup') {
+  if (pathname.startsWith('/onboarding') || AUTH_PAGES.includes(pathname)) {
     return null;
   }
 

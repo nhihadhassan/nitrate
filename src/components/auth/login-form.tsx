@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Field, FormError, inputClass } from '@/components/ui/primitives';
+import { internalPath } from '@/lib/links';
 import { loginAction } from '@/server/actions/auth';
 
 export function LoginForm({ next }: { next?: string }) {
@@ -31,7 +32,7 @@ export function LoginForm({ next }: { next?: string }) {
             setFields(result.fields ?? {});
             return;
           }
-          router.push(next && next.startsWith('/') ? next : result.data.next);
+          router.push(internalPath(next) ?? result.data.next);
           router.refresh();
         });
       }}

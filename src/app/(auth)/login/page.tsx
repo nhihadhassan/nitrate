@@ -27,7 +27,12 @@ export default async function LoginPage({
       <div className="mt-7">
         <LoginForm next={next} />
       </div>
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-3 text-center text-sm">
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-muted underline underline-offset-2 hover:text-text">
+          Forgot your password?
+        </Link>
+      </p>
+      <p className="mt-1 text-center text-sm text-muted">
         New here?{' '}
         <Link href={signupHref(next)} className="inline-flex min-h-11 items-center font-medium text-ember hover:underline">
           Create an account

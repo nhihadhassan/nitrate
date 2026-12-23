@@ -15,6 +15,11 @@ type Bucket = { limit: number; windowSeconds: number };
 export const LIMITS = {
   signup: { limit: 5, windowSeconds: 60 * 60 },
   login: { limit: 10, windowSeconds: 15 * 60 },
+  password_reset: { limit: 5, windowSeconds: 60 * 60 },
+  password_reset_account: { limit: 3, windowSeconds: 60 * 60 },
+  // Everyone together: keeps abuse from using up the daily email allowance.
+  password_reset_total: { limit: 40, windowSeconds: 24 * 60 * 60 },
+  password_reset_confirm: { limit: 10, windowSeconds: 15 * 60 },
   log_film: { limit: 120, windowSeconds: 60 * 60 },
   review: { limit: 60, windowSeconds: 60 * 60 },
   comment: { limit: 60, windowSeconds: 60 * 60 },
