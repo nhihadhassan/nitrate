@@ -25,7 +25,7 @@ export function AppShell({
 
       <TopNav user={user} unreadCount={unreadCount} />
 
-      <main id="main" className="flex-1 pb-[calc(env(safe-area-inset-bottom)+5.25rem)] md:pb-16">
+      <main id="main" className="flex-1 md:pb-16">
         <MotionOrchestrator>{children}</MotionOrchestrator>
       </main>
 
@@ -35,59 +35,56 @@ export function AppShell({
   );
 }
 
+const MORE_PROJECTS = [
+  { href: 'https://geomaster.nhihadhassan.ca', label: 'GeoMaster, geography game' },
+  { href: 'https://bhalo.nhihadhassan.ca', label: 'Bhalo, language lessons' },
+];
+
+/** Full-height tap targets, except where there is room and a mouse. */
+const TAP_TARGET = 'inline-flex min-h-11 items-center';
+
+/** Not prefetched: on a phone these would otherwise all load at the end of every page. */
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        prefetch={false}
+        className={`${TAP_TARGET} hover:text-ember-soft md:pointer-fine:min-h-0`}
+      >
+        {children}
+      </Link>
+    </li>
+  );
+}
+
 function SiteFooter() {
   return (
-    <footer className="mt-16 hidden border-t border-line py-10 md:block">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-8 px-6 text-sm">
+    <footer className="site-footer mt-12 border-t border-line px-4 pt-8 md:mt-16 md:px-6 md:pt-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 text-sm md:flex-row md:items-start md:justify-between md:gap-8">
         <div className="max-w-xs">
           <p className="font-display text-lg">{BRAND.name}</p>
-          <p className="mt-1.5 text-xs leading-relaxed text-dim">
-            {BRAND.tagline}
-          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-dim">{BRAND.tagline}</p>
         </div>
-        <nav aria-label="Footer" className="flex gap-12 text-xs">
+        <nav aria-label="Footer" className="flex gap-10 text-xs md:gap-12">
           <div className="space-y-2">
             <p className="eyebrow">Product</p>
-            <ul className="space-y-1.5 text-muted">
-              <li>
-                <Link href="/explore" className="hover:text-ember">
-                  Explore
-                </Link>
-              </li>
-              <li>
-                <Link href="/clubs" className="hover:text-ember">
-                  Movie Clubs
-                </Link>
-              </li>
-              <li>
-                <Link href="/import" className="hover:text-ember">
-                  Import from Letterboxd
-                </Link>
-              </li>
+            <ul className="text-muted md:pointer-fine:space-y-1.5">
+              <FooterLink href="/explore">Explore</FooterLink>
+              <FooterLink href="/clubs">Movie Clubs</FooterLink>
+              <FooterLink href="/import">Import from Letterboxd</FooterLink>
             </ul>
           </div>
           <div className="space-y-2">
             <p className="eyebrow">Legal</p>
-            <ul className="space-y-1.5 text-muted">
-              <li>
-                <Link href="/guidelines" className="hover:text-ember">
-                  Community guidelines
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="hover:text-ember">
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="hover:text-ember">
-                  Privacy
-                </Link>
-              </li>
+            <ul className="text-muted md:pointer-fine:space-y-1.5">
+              <FooterLink href="/guidelines">Community guidelines</FooterLink>
+              <FooterLink href="/terms">Terms</FooterLink>
+              <FooterLink href="/privacy">Privacy</FooterLink>
             </ul>
           </div>
         </nav>
-        <p className="max-w-[15rem] text-[0.6875rem] leading-relaxed text-dim">
+        <p className="text-[0.6875rem] leading-relaxed text-dim md:max-w-[15rem]">
           Film metadata and artwork provided by{' '}
           <a
             href="https://www.themoviedb.org/"
@@ -109,6 +106,32 @@ function SiteFooter() {
           </a>
           .
         </p>
+      </div>
+
+      <div className="mx-auto mt-8 flex max-w-6xl flex-col border-t border-line pt-3 text-[0.8125rem] md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-8">
+        <a
+          href="https://www.nhihadhassan.ca"
+          className={`${TAP_TARGET} self-start font-medium underline decoration-current/45 decoration-1 underline-offset-4 hover:text-ember-soft hover:decoration-current md:self-auto`}
+        >
+          Made by Nhihad Hassan, Toronto photographer
+        </a>
+        <div className="mt-1 text-muted md:mt-0 md:flex md:flex-wrap md:items-center md:gap-x-5">
+          <p id="more-projects" className="eyebrow pt-2 md:pt-0">
+            More projects
+          </p>
+          <ul aria-labelledby="more-projects" className="md:flex md:flex-wrap md:gap-x-5">
+            {MORE_PROJECTS.map((project) => (
+              <li key={project.href}>
+                <a
+                  href={project.href}
+                  className={`${TAP_TARGET} underline-offset-4 hover:text-ember-soft hover:underline`}
+                >
+                  {project.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

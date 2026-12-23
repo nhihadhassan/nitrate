@@ -1120,6 +1120,21 @@ select:focus {
   }
 }
 
+/*
+ * The footer ends every page, so it is what has to clear the phone tab bar and
+ * the safe area at the bottom of the screen.
+ */
+.site-footer {
+  --pinned: env(safe-area-inset-bottom);
+  padding-bottom: calc(1.75rem + var(--pinned));
+}
+
+@media (max-width: 47.999rem) {
+  .site-footer {
+    --pinned: calc(4.125rem + max(env(safe-area-inset-bottom), 0.25rem));
+  }
+}
+
 @media (max-height: 30rem) and (orientation: landscape) {
   .mobile-bottom-nav {
     display: none;
@@ -1129,7 +1144,7 @@ select:focus {
     bottom: max(1rem, env(safe-area-inset-bottom));
   }
 
-  main#main {
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  .site-footer {
+    --pinned: env(safe-area-inset-bottom);
   }
 }
