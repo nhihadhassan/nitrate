@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -127,14 +128,7 @@ export function TopNav({ user, unreadCount }: { user: NavUser | null; unreadCoun
 function Wordmark() {
   return (
     <span className="flex items-center gap-2">
-      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center">
-        <span className="absolute inset-0 rounded-[4px] bg-ember" />
-        <span className="absolute inset-x-[5px] inset-y-[3px] rounded-[1px] bg-canvas" />
-        <span className="absolute left-[3px] top-[5px] h-[2px] w-[2px] rounded-full bg-canvas" />
-        <span className="absolute bottom-[5px] left-[3px] h-[2px] w-[2px] rounded-full bg-canvas" />
-        <span className="absolute right-[3px] top-[5px] h-[2px] w-[2px] rounded-full bg-canvas" />
-        <span className="absolute bottom-[5px] right-[3px] h-[2px] w-[2px] rounded-full bg-canvas" />
-      </span>
+      <Image src="/icon.svg" alt="" width={24} height={24} className="shrink-0" unoptimized />
       <span className="hidden font-display text-[1.2rem] leading-none tracking-tight min-[390px]:inline">
         {BRAND.name}
       </span>

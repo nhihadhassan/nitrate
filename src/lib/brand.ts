@@ -13,8 +13,8 @@
  * migration and signing everyone out, for no user-visible benefit.
  *
  * Renaming the product? Follow `docs/RENAMING.md`. Editing this file covers
- * every screen and every email; four things live outside TypeScript and cannot
- * read it: the favicon letter, two source comments, and the npm package name.
+ * every screen and every email; three things live outside TypeScript and cannot
+ * read it: two source comments and the npm package name.
  */
 export const BRAND = {
   /** Full name. Used wherever there is room to say it properly. */

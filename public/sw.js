@@ -1,5 +1,5 @@
-const CACHE = 'nitrate-shell-v2';
-const SHELL = ['/offline', '/icon.svg', '/api/pwa-icon/192?v=2', '/api/pwa-icon/512?v=2'];
+const CACHE = 'nitrate-shell-v3';
+const SHELL = ['/offline', '/icon.svg', '/api/pwa-icon/192?v=3', '/api/pwa-icon/512?v=3'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
