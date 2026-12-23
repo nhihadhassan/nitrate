@@ -1,42 +1,15 @@
 import { ImageResponse } from 'next/og';
 
+import { APP_ICON_SRC } from '@/lib/brand-mark';
+
 export const runtime = 'edge';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ size: string }> }) {
   const requested = Number((await params).size);
   const size = requested === 512 ? 512 : 192;
-  const inset = Math.round(size * 0.2);
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#ff5b2e',
-          borderRadius: Math.round(size * 0.18),
-        }}
-      >
-        <div
-          style={{
-            width: size - inset * 2,
-            height: size - inset * 1.35,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: '#08090b',
-            borderRadius: Math.round(size * 0.06),
-            color: '#ff5b2e',
-            fontFamily: 'Georgia',
-            fontSize: Math.round(size * 0.42),
-          }}
-        >
-          R
-        </div>
-      </div>
-    ),
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={APP_ICON_SRC} width={size} height={size} alt="" />,
     {
       width: size,
       height: size,

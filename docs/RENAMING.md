@@ -37,8 +37,7 @@ Each one is a plain string in a file that has no access to TypeScript.
 
 | File | What to change | Why it's separate |
 | --- | --- | --- |
-| `src/app/icon.svg` | The single letter in `<text>` — the first initial | A static file served as the favicon; it cannot import anything |
-| `src/app/api/pwa-icon/[size]/route.tsx`, `src/app/opengraph-image.tsx` | The initial and the name. Bump `?v=` on the icon URLs in `layout.tsx` and `manifest.ts` | Icons are cached for a year |
+| `src/app/icon.svg`, `src/lib/brand-mark.ts` | Nothing unless the logo changes: it has no letters. Change both together and bump `?v=` on the icon URLs in `layout.tsx` and `manifest.ts` | Icons are cached for a year |
 | `src/app/globals.css` | The name in the header comment | Cosmetic, but it's the first line a designer reads |
 | `src/server/db/schema.ts` | The name in the header comment | Same |
 | `package.json` | `"name"` — lowercase, hyphenated | npm requires lowercase with no spaces |

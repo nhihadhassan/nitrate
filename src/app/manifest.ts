@@ -15,9 +15,9 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait-primary',
     categories: ['entertainment', 'lifestyle'],
     icons: [
-      { src: '/api/pwa-icon/192?v=2', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/api/pwa-icon/512?v=2', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/api/pwa-icon/512?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/api/pwa-icon/192?v=3', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/api/pwa-icon/512?v=3', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/api/pwa-icon/512?v=3', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }

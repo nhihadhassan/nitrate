@@ -1,5 +1,7 @@
 import { ImageResponse } from 'next/og';
 
+import { BRAND_MARK_SRC } from '@/lib/brand-mark';
+
 export const alt = 'Reel Talk: Your films. Their films. Our films.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -23,23 +25,8 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-          <div
-            style={{
-              width: 54,
-              height: 54,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 8,
-              background: '#fa5b31',
-              color: '#090a0c',
-              fontFamily: 'Arial, sans-serif',
-              fontSize: 30,
-              fontWeight: 700,
-            }}
-          >
-            R
-          </div>
+          { }
+          <img src={BRAND_MARK_SRC} width={54} height={54} alt="" />
           <div style={{ display: 'flex', fontSize: 48, letterSpacing: -1 }}>Reel Talk</div>
         </div>
 
