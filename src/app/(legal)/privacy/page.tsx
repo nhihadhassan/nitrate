@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1 className="text-4xl">Privacy policy</h1>
-      <p className="text-sm text-dim">Last updated 11 August 2026.</p>
+      <p className="text-sm text-dim">Last updated 22 December 2026.</p>
 
       <h2>What we collect</h2>
       <ul>
@@ -59,20 +59,33 @@ export default function PrivacyPage() {
         Film metadata and artwork come from TMDB. When you view a film page, your browser loads
         poster images from TMDB&apos;s image CDN. We do not send TMDB your identity or your ratings.
       </p>
+      <p>
+        Vercel hosts Nitrate, Supabase holds the database and Resend delivers any email Nitrate
+        sends you. GIFs in club discussions come from Tenor. These companies may process information
+        outside Canada.
+      </p>
 
       <h2>Deleting your account</h2>
       <p>
         You can delete your account from account settings. This removes your name, photo, bio, email
-        and username, ends every session, and makes your profile inaccessible. Content that other
-        people rely on — club screening history, and moderation records — is retained in
-        de-identified form so shared club history and safety records survive.
+        and username from your profile, ends every session, and makes your profile inaccessible. It
+        does not erase what you wrote: your diary entries, ratings, reviews, lists and club messages
+        stay in our database under a &ldquo;Deleted account&rdquo; name. To have those erased too,
+        email us before you delete your account, so we can confirm which account is yours.
       </p>
 
       <h2>Your rights</h2>
       <p>
         Depending on where you live you may have the right to access, correct, export or erase your
-        personal data. Account deletion covers erasure; for anything else, contact us and we will
-        respond within 30 days.
+        personal data. You can download your data from account settings. For anything else, email{' '}
+        <a href="mailto:privacy@nhihadhassan.ca" className="text-ember underline underline-offset-2">
+          privacy@nhihadhassan.ca
+        </a>{' '}
+        and we will respond within 30 days. You can also contact the{' '}
+        <a href="https://www.priv.gc.ca/en/" className="text-ember underline underline-offset-2">
+          Office of the Privacy Commissioner of Canada
+        </a>
+        .
       </p>
 
       <h2>Security</h2>
