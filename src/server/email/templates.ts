@@ -27,6 +27,7 @@ function layout({
   ctaLabel,
   ctaUrl,
   footnote,
+  personal = false,
 }: {
   preheader: string;
   heading: string;
@@ -34,6 +35,8 @@ function layout({
   ctaLabel?: string;
   ctaUrl?: string;
   footnote?: string;
+  /** Mail the reader asked for themselves, which no setting turns off. */
+  personal?: boolean;
 }): string {
   return `<!doctype html>
 <html lang="en">
@@ -61,8 +64,12 @@ function layout({
           <hr style="border:0;border-top:1px solid #24282f;margin:0 0 14px;">
           <p style="margin:0;font-size:12px;line-height:1.5;color:#6d7480;">
             ${footnote ? `${escapeHtml(footnote)}<br>` : ''}
-            You're getting this because you're a member of ${escapeHtml(BRAND.name)}.
-            <a href="${env.siteUrl}/settings" style="color:#a1a7b0;">Manage notifications</a>.
+            ${
+              personal
+                ? `Sent by ${escapeHtml(BRAND.name)}.`
+                : `You're getting this because you're a member of ${escapeHtml(BRAND.name)}.
+            <a href="${env.siteUrl}/settings" style="color:#a1a7b0;">Manage notifications</a>.`
+            }
           </p>
         </td></tr>
       </table>
@@ -183,6 +190,33 @@ export function screeningReminderEmail(payload: ScreeningReminderPayload): Outbo
       '',
       `Open movie night: ${url}`,
     ].filter(Boolean).join('\n'),
+  };
+}
+
+/** Sent directly, never queued: the outbox would keep a working link. */
+export function passwordResetEmail(payload: { username: string; token: string }): OutboundEmail {
+  const url = `${env.siteUrl}/reset-password#token=${payload.token}`;
+  const ignore = 'If you did not ask for this, ignore this email. Your password stays the same.';
+  return {
+    to: '',
+    subject: `Choose a new ${BRAND.short} password`,
+    html: layout({
+      preheader: 'The link works once, for an hour.',
+      heading: 'Choose a new password',
+      body: `
+    <p style="margin:0 0 14px;">Someone asked to reset the password for <strong style="color:#f4f4f5;">@${escapeHtml(payload.username)}</strong>.</p>
+    <p style="margin:0;">The link works once, for an hour. ${escapeHtml(ignore)}</p>`,
+      ctaLabel: 'Choose a new password',
+      ctaUrl: url,
+      personal: true,
+    }),
+    text: [
+      `Someone asked to reset the ${BRAND.name} password for @${payload.username}.`,
+      '',
+      `Choose a new password: ${url}`,
+      '',
+      `The link works once, for an hour. ${ignore}`,
+    ].join('\n'),
   };
 }
 

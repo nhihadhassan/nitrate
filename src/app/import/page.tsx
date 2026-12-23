@@ -5,7 +5,7 @@ import { ImportWizard } from '@/components/import/import-wizard';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/primitives';
 import { BRAND } from '@/lib/brand';
-import { loginHref, signupHref } from '@/lib/links';
+import { internalPath, loginHref, signupHref } from '@/lib/links';
 import { getCurrentUser } from '@/server/auth/session';
 import { getBatch, getLatestBatch } from '@/server/import/letterboxd';
 
@@ -43,7 +43,7 @@ export default async function ImportPage({
 
   return (
     <ImportWizard
-      returnTo={returnTo?.startsWith('/') ? returnTo : null}
+      returnTo={internalPath(returnTo)}
       initialBatch={
         active
           ? {

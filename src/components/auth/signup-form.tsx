@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Field, FormError, inputClass } from '@/components/ui/primitives';
+import { internalPath } from '@/lib/links';
 import { signupAction } from '@/server/actions/auth';
 
 export function SignupForm({ inviteCode, next }: { inviteCode?: string; next?: string }) {
@@ -37,7 +38,7 @@ export function SignupForm({ inviteCode, next }: { inviteCode?: string; next?: s
           }
           // A signup that started somewhere specific — the importer, a club
           // invite — should finish there rather than at the default landing.
-          router.push(next && next.startsWith('/') ? next : result.data.next);
+          router.push(internalPath(next) ?? result.data.next);
           router.refresh();
         });
       }}
