@@ -29,7 +29,7 @@ export function InstallNitrate() {
   }, []);
 
   if (installed) {
-    return <p className="mt-2 text-xs text-dim">Nitrate is installed on this device.</p>;
+    return <p className="mt-2 text-xs text-dim">Reel Talk is installed on this device.</p>;
   }
   return (
     <div className="mt-3">
@@ -44,7 +44,7 @@ export function InstallNitrate() {
             setPrompt(null);
           }}
         >
-          Install Nitrate
+          Install Reel Talk
         </Button>
       ) : (
         <p className="text-xs leading-relaxed text-dim">

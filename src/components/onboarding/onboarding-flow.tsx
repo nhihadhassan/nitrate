@@ -454,7 +454,7 @@ export function OnboardingFlow({
           <p className="mt-2 text-sm text-muted">
             {invite
               ? 'We will drop you straight into the club.'
-              : 'Movie Clubs are the best part of Nitrate. Start one, or bring your history over first.'}
+              : 'Movie Clubs are the best part of Reel Talk. Start one, or bring your history over first.'}
           </p>
 
           {!invite ? (

@@ -55,7 +55,7 @@ export function syntheticDiscoveryState(state: string): SyntheticDiscoveryState 
   return {
     title: limited ? 'Context without a premature taste claim' : 'Explainable people suggestions',
     description: limited
-      ? 'Nine shared ratings is useful context, but below Nitrate’s ten-rating threshold.'
+      ? 'Nine shared ratings is useful context, but below Reel Talk’s ten-rating threshold.'
       : 'Every suggestion names its strongest evidence and never displays a match percentage.',
     people,
     circle: (state === 'circle-full' ? [...basePeople, { id: '4', name: 'Noor Park', username: 'noor', filmCount: 99 }, { id: '5', name: 'Leo Hart', username: 'leo', filmCount: 88 }] : basePeople.slice(0, 2))

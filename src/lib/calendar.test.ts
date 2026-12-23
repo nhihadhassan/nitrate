@@ -9,7 +9,7 @@ describe('serialiseCalendarEvent', () => {
       title: 'Parasite — QA Test Club',
       start: new Date('2026-09-12T20:00:00Z'),
       end: new Date('2026-09-12T22:13:00Z'),
-      description: 'Watch link: https://example.com/watch\nOpen in Nitrate: https://example.com/club/qa/screening/1',
+      description: 'Watch link: https://example.com/watch\nOpen in Reel Talk: https://example.com/club/qa/screening/1',
       location: 'Nina’s place',
       url: 'https://example.com/club/qa/screening/1',
       generatedAt: new Date('2026-08-27T00:00:00Z'),

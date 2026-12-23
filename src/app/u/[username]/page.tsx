@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: `${profile.displayName} (@${profile.username})`,
     description: profile.bio
       ? truncate(profile.bio, 160)
-      : `${profile.displayName}'s films, reviews and lists on Nitrate.`,
+      : `${profile.displayName}'s films, reviews and lists on Reel Talk.`,
     alternates: isPublic ? { canonical: userHref(profile) } : undefined,
     robots: isPublic ? undefined : { index: false, follow: false },
     openGraph: isPublic

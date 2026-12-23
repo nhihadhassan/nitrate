@@ -33,7 +33,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ siz
             fontSize: Math.round(size * 0.42),
           }}
         >
-          N
+          R
         </div>
       </div>
     ),

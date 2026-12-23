@@ -20,7 +20,7 @@ export default async function DiscoveryFixturesPage({ searchParams }: { searchPa
         {STATES.map((item) => <Link key={item} href={`/dev/discovery-fixtures?state=${item}`} aria-current={stateName === item ? 'page' : undefined} className="flex min-h-11 shrink-0 items-center rounded-md border border-line px-3">{item}</Link>)}
       </nav>
       <header className="max-w-2xl">
-        <p className="eyebrow">Nitrate 1.5 · synthetic data</p>
+        <p className="eyebrow">Reel Talk 1.5 · synthetic data</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">{state.title}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">{state.description}</p>
         {state.failure ? <p className="mt-4 rounded-md border border-rose/30 bg-rose/[0.06] p-3 text-xs text-rose">{state.failure}</p> : null}

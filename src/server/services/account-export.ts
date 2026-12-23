@@ -195,5 +195,5 @@ export async function createAccountExport(userId: string): Promise<{ stream: Pas
     batching: { strategy: 'cursor', batchSize: EXPORT_BATCH_SIZE } };
   archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' });
   void archive.finalize();
-  return { stream: output, filename: `nitrate-${profile.username}-${generatedAt.slice(0, 10)}.zip` };
+  return { stream: output, filename: `reel-talk-${profile.username}-${generatedAt.slice(0, 10)}.zip` };
 }

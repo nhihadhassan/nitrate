@@ -65,7 +65,7 @@ export function serialiseCalendarEvent(event: CalendarEvent): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Nitrate//Movie Night//EN',
+    'PRODID:-//Reel Talk//Movie Night//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',

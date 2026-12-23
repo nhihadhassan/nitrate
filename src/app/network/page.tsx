@@ -8,7 +8,7 @@ import { getNetworkStatuses } from '@/server/services/network';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Network',
-  description: 'Discover people, lists, Movie Clubs and what the Nitrate community is watching.',
+  description: 'Discover people, lists, Movie Clubs and what the Reel Talk community is watching.',
   alternates: { canonical: '/network' },
   robots: { index: false, follow: false },
 };
@@ -57,7 +57,7 @@ export default async function NetworkPage() {
         <p className="eyebrow">Community discovery</p>
         <h1 className="mt-2 text-4xl sm:text-5xl">Network</h1>
         <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
-          Discover people, lists, clubs and what the Nitrate community is watching.
+          Discover people, lists, clubs and what the Reel Talk community is watching.
         </p>
       </header>
 

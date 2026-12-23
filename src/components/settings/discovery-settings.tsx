@@ -139,7 +139,7 @@ export function DiscoverySettings({
 
       <section>
         <h2 className="text-2xl">Followed filmmakers</h2>
-        <p className="mt-1.5 text-sm text-muted">Known upcoming work appears below. Nitrate does not promise release notifications.</p>
+        <p className="mt-1.5 text-sm text-muted">Known upcoming work appears below. Reel Talk does not promise release notifications.</p>
         {filmmakers.length ? <ul className="mt-4 divide-y divide-line border-y border-line">{filmmakers.map((person) => (
           <li key={person.providerId} className="flex min-h-14 items-center justify-between gap-3 py-3">
             <a className="text-sm font-medium hover:text-ember" href={`/person/${person.providerId}`}>{person.name}</a>

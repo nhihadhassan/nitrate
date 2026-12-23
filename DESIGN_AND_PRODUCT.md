@@ -1,4 +1,4 @@
-# Design & Product — Nitrate
+# Design & Product — Reel Talk
 
 Reviewed 27 October 2026. This document states product and design intent.
 [Features](docs/FEATURES.md) records implementation; [Status](docs/STATUS.md)
@@ -7,7 +7,7 @@ records verification and known gaps.
 **Your films. Their films. Our films.**
 
 A social film diary, and the Movie Club that runs itself. This document is the
-single reference for *what Nitrate is for* and *how it should look and feel*. It
+single reference for *what Reel Talk is for* and *how it should look and feel*. It
 sits above the code: [FEATURES](docs/FEATURES.md) says what is built,
 [DECISIONS](docs/DECISIONS.md) says why the code looks like it does, and this
 file says what we are trying to make people feel.
@@ -21,7 +21,7 @@ file says what we are trying to make people feel.
 
 ### 1.1 What it is
 
-Nitrate is a film diary that gets better with people in it. It does everything a
+Reel Talk is a film diary that gets better with people in it. It does everything a
 film-tracking network has to do — log what you watch, keep a diary worth
 re-reading, rate and review, build lists and watchlists, follow people whose
 taste you trust — and then adds the part nobody else does properly: **Movie

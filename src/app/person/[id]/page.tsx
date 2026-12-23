@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: data.name,
     description: data.biography
       ? truncate(data.biography, 160)
-      : `Films and credits for ${data.name} on Nitrate.`,
+      : `Films and credits for ${data.name} on Reel Talk.`,
     alternates: { canonical: `/person/${encodeURIComponent(id)}` },
     openGraph: { title: data.name, images: image ? [image] : undefined },
     twitter: { card: image ? 'summary_large_image' : 'summary', images: image ? [image] : undefined },
@@ -98,7 +98,7 @@ export default async function PersonPage({ params }: Params) {
       {upcoming.length ? (
         <section className="mt-10 border-y border-line py-7">
           <h2 className="eyebrow mb-1">Known upcoming work</h2>
-          <p className="mb-4 text-xs text-dim">Release dates can move. Nitrate does not send unreliable release alerts.</p>
+          <p className="mb-4 text-xs text-dim">Release dates can move. Reel Talk does not send unreliable release alerts.</p>
           <PosterGrid>
             {upcoming.map((film) => <PosterCard key={film.id} film={film} size="sm" />)}
           </PosterGrid>

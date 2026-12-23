@@ -39,7 +39,7 @@ export function storyCard(input: {
             </div>
           ))}
         </div>
-        <div style={{ position: 'absolute', left: 64, bottom: 28, color: '#565c66', fontSize: 15, letterSpacing: 3 }}>NITRATE</div>
+        <div style={{ position: 'absolute', left: 64, bottom: 28, color: '#565c66', fontSize: 15, letterSpacing: 3 }}>REEL TALK</div>
       </div>
     ),
     { width: 1200, height: 630 },

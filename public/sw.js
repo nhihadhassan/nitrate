@@ -1,5 +1,5 @@
-const CACHE = 'nitrate-shell-v1';
-const SHELL = ['/offline', '/icon.svg', '/api/pwa-icon/192', '/api/pwa-icon/512'];
+const CACHE = 'nitrate-shell-v2';
+const SHELL = ['/offline', '/icon.svg', '/api/pwa-icon/192?v=2', '/api/pwa-icon/512?v=2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/_next/static/') || SHELL.includes(url.pathname)) {
+  if (url.pathname.startsWith('/_next/static/') || SHELL.includes(url.pathname + url.search)) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request).then((response) => {
         if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()));

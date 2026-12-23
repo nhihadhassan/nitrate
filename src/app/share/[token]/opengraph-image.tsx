@@ -4,7 +4,7 @@ import { getPublicShareSnapshot } from '@/server/services/shares';
 import { storyCard } from '@/server/story-card';
 
 export const runtime = 'nodejs';
-export const alt = 'A shared Nitrate film story';
+export const alt = 'A shared Reel Talk film story';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

@@ -19,7 +19,7 @@ export function ShareStory({ createInput, imageUrl }: { createInput: CreateInput
   async function imageFile() {
     const response = await fetch(imageUrl);
     if (!response.ok) throw new Error('The image could not be created.');
-    return new File([await response.blob()], 'nitrate-story.png', { type: 'image/png' });
+    return new File([await response.blob()], 'reel-talk-story.png', { type: 'image/png' });
   }
 
   return (
@@ -57,7 +57,7 @@ export function ShareStory({ createInput, imageUrl }: { createInput: CreateInput
             try {
               const file = await imageFile();
               if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-                await navigator.share({ title: 'My Nitrate story', files: [file] });
+                await navigator.share({ title: 'My Reel Talk story', files: [file] });
               } else {
                 toast({ message: 'Use Save PNG, then share it from your device.' });
               }

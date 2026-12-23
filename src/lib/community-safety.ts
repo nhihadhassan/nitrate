@@ -11,6 +11,11 @@ const IMPERSONATION_NAMES = new Set([
   'nitratesupport',
   'officialnitrate',
   'official_nitrate',
+  'reeltalk',
+  'reel_talk',
+  'reeltalkadmin',
+  'reeltalksupport',
+  'officialreeltalk',
 ]);
 
 export function safeUsername(value: string): boolean {

@@ -8,7 +8,7 @@ past observations; they are not proof of current provider configuration.
 
 | Concern | Location |
 | --- | --- |
-| Product | Nitrate; local folder retains the LetterCube name |
+| Product | Reel Talk (formerly Nitrate); local folder retains the LetterCube name |
 | Repository | [nhihadhassan/nitrate](https://github.com/nhihadhassan/nitrate) |
 | Production | [nitrate-iota.vercel.app](https://nitrate-iota.vercel.app) |
 | Hosting | Vercel project `nitrate`, team `nhihadhassan-2432s-projects` |

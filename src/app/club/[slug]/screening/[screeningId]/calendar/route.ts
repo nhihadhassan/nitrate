@@ -46,9 +46,9 @@ export async function GET(
   const end = new Date(start.getTime() + runtimeMinutes * 60 * 1000);
   const pageUrl = `${env.siteUrl}${screeningHref(club, screening)}`;
 
-  const descriptionLines = [`${club.name} on Nitrate.`];
+  const descriptionLines = [`${club.name} on Reel Talk.`];
   if (screening.watchLink) descriptionLines.push(`Watch link: ${screening.watchLink}`);
-  descriptionLines.push(`Open in Nitrate: ${pageUrl}`);
+  descriptionLines.push(`Open in Reel Talk: ${pageUrl}`);
 
   const ics = serialiseCalendarEvent({
     uid: `screening-${screening.id}@nitrate`,

@@ -4,7 +4,7 @@ import { BRAND } from '@/lib/brand';
 
 export const metadata: Metadata = {
   title: 'Terms of service',
-  description: 'The terms for using Nitrate, publishing film content and participating in Movie Clubs.',
+  description: 'The terms for using Reel Talk, publishing film content and participating in Movie Clubs.',
   alternates: { canonical: '/terms' },
 };
 

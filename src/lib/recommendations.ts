@@ -1,5 +1,5 @@
 /**
- * A closed vocabulary for every recommendation shown by Nitrate. Keeping the
+ * A closed vocabulary for every recommendation shown by Reel Talk. Keeping the
  * explanation structured prevents individual surfaces from inventing opaque
  * scores or pseudo-scientific compatibility percentages.
  */

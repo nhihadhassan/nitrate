@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: list.title,
       description: list.description
         ? truncate(list.description, 160)
-        : `${list.title}, a public film list on Nitrate.`,
+        : `${list.title}, a public film list on Reel Talk.`,
       alternates: { canonical: `/list/${id}` },
       openGraph: { title: list.title, url: `/list/${id}`, type: 'article' },
     };

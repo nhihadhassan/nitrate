@@ -26,7 +26,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * A club names the *page*, never the product: the title template still appends
- * the application name, so "Tuesday Horror Club · Nitrate" reads correctly and
+ * the application name, so "Tuesday Horror Club · Reel Talk" reads correctly and
  * a club can never be mistaken for the site itself.
  */
 export async function generateMetadata({
