@@ -251,14 +251,16 @@ export async function getClubById(id: string, tx: DbOrTx = db): Promise<Club> {
   return row;
 }
 
-/** Private clubs are invisible to non-members everywhere, including search. */
-export async function assertCanViewClub(club: Club, userId: string | null): Promise<Membership | null> {
-  const membership = await getMembership(club.id, userId);
-  if (club.visibility === 'public') return membership;
-  if (!membership || membership.status !== 'active') {
-    throw new PermissionError('This club is private.');
-  }
-  return membership;
+/**
+ * Private clubs are invisible to non-members everywhere, including search.
+ * Pages must call this themselves: a check in `layout.tsx` hides the page but
+ * does not stop its data being sent.
+ */
+export function canViewClub(
+  club: Pick<Club, 'visibility'>,
+  membership: { status: string } | null | undefined,
+): boolean {
+  return club.visibility === 'public' || membership?.status === 'active';
 }
 
 /* -------------------------------------------------------------------------- */
@@ -554,8 +556,12 @@ export async function joinClubByCode(code: string, userId: string): Promise<Join
     if (existing) {
       await tx
         .update(clubMembers)
-        .set({ status: 'active', joinedAt: new Date() })
+        .set({ status: 'active', role: 'member', joinedAt: new Date() })
         .where(and(eq(clubMembers.clubId, clubId), eq(clubMembers.userId, userId)));
+      // An invite makes someone a member, never an admin again.
+      await tx
+        .delete(clubMemberPermissions)
+        .where(and(eq(clubMemberPermissions.clubId, clubId), eq(clubMemberPermissions.userId, userId)));
     } else {
       await tx.insert(clubMembers).values({ clubId, userId, role: 'member' });
     }
@@ -1903,6 +1909,7 @@ async function scheduleScreeningRecord(
   await requireClubPermission(input.clubId, input.userId, 'edit_movie_night', tx);
   if (input.roundId) {
     const round = await loadRound(input.roundId, tx);
+    if (round.clubId !== input.clubId) throw new NotFoundError('That round no longer exists.');
     assertTransition(round.status, 'screening_scheduled');
     await tx
       .update(selectionRounds)
@@ -2457,9 +2464,10 @@ export async function getDiscussion(screeningId: string, viewerId: string): Prom
 
   return rows.map((row) => ({
     id: row.post.id,
-    body: row.post.body,
+    // A removed message keeps its place in the thread, but not its content.
+    body: row.post.deletedAt ? '' : row.post.body,
     isReview: row.post.isReview,
-    gifUrl: row.post.gifUrl,
+    gifUrl: row.post.deletedAt ? null : row.post.gifUrl,
     containsSpoilers: row.post.containsSpoilers,
     createdAt: row.post.createdAt,
     editedAt: row.post.editedAt,

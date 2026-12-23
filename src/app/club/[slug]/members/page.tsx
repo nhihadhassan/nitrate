@@ -4,7 +4,7 @@ import { ClubInvitePanel } from '@/components/club/invite-panel';
 import { MemberList } from '@/components/club/member-list';
 import { SectionHeading } from '@/components/ui/primitives';
 import { getCurrentUser } from '@/server/auth/session';
-import { getClubBySlug, getClubMembers, getClubPermissionMap, getClubPermissions, getMembership } from '@/server/services/clubs';
+import { canViewClub, getClubBySlug, getClubMembers, getClubPermissionMap, getClubPermissions, getMembership } from '@/server/services/clubs';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +15,9 @@ export default async function ClubMembersPage({ params }: { params: Promise<{ sl
 
   const user = await getCurrentUser();
   const membership = await getMembership(club.id, user?.id ?? null);
+  // The layout draws the "private club" wall, but Next still renders and sends
+  // this page alongside it. Every club page has to refuse on its own.
+  if (!canViewClub(club, membership)) return null;
   const isMember = membership?.status === 'active';
   const members = await getClubMembers(club.id);
   const permissionsByUserId = membership?.role === 'owner' ? await getClubPermissionMap(club.id) : {};
