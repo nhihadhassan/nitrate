@@ -26,6 +26,7 @@ import { cn, formatClubDateTime, relativeTime } from '@/lib/utils';
 import { getCurrentUser } from '@/server/auth/session';
 import { getWatchlistPreview } from '@/server/services/profile';
 import {
+  canViewClub,
   getActiveRound,
   getClubBySlug,
   getClubActivity,
@@ -63,6 +64,9 @@ export default async function ClubDashboard({
 
   const user = await getCurrentUser();
   const membership = await getMembership(club.id, user?.id ?? null);
+  // The layout draws the "private club" wall, but Next still renders and sends
+  // this page alongside it. Every club page has to refuse on its own.
+  if (!canViewClub(club, membership)) return null;
   const isMember = membership?.status === 'active';
   const isAdmin = isMember && membership.role !== 'member';
 

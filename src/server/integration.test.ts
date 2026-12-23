@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '@/server/db';
 import {
   blocks,
+  clubDiscussionPosts,
   clubs,
   credits,
   discussionMentions,
@@ -50,7 +51,10 @@ import {
   getClubActivity,
   getClubQueue,
   getClubSummaries,
+  getClubPermissions,
   getClubRatings,
+  getDiscussion,
+  getMembership,
   getRoundNominations,
   getScreeningPoll,
   joinClubByCode,
@@ -60,7 +64,10 @@ import {
   postDiscussion,
   replaceNomination,
   respondToScreeningPoll,
+  removeMember,
   requireMembership,
+  scheduleScreening,
+  setMemberRole,
   setRsvp,
   spinWheel,
   startRound,
@@ -74,7 +81,7 @@ import { runImport } from '@/server/import/letterboxd';
 import { wheelWinnerEmail } from '@/server/email/templates';
 import { consumeRateLimit } from '@/server/rate-limit';
 import { getHomeFeed } from '@/server/services/feed';
-import { logFilm, updateFilmState } from '@/server/services/films';
+import { logFilm, updateDiaryEntry, updateFilmState } from '@/server/services/films';
 import { addOwnershipCopy, getOwnershipForMovie, removeOwnershipCopy } from '@/server/services/ownership';
 import { getDiary, getProfileStats } from '@/server/services/profile';
 import { search } from '@/server/services/search';
@@ -97,6 +104,7 @@ import {
   reorderList,
   respondToListInvitation,
   toggleSavedList,
+  updateList,
   updateListItemNote,
 } from '@/server/services/lists';
 import { setNetworkFlagMode } from '@/server/services/network';
@@ -1283,5 +1291,143 @@ suite('nitrate integration', () => {
       .from(diaryEntries)
       .where(eq(diaryEntries.id, entryId));
     expect(rows).toHaveLength(1);
+  }, 60_000);
+
+  /* ---------------------------------------------------------------------- */
+  /* Privacy regressions                                                    */
+  /* ---------------------------------------------------------------------- */
+
+  it('hides a review from feeds as soon as it is made private', async () => {
+    const movie = await makeMovie('Made private', 2001);
+    const { entry } = await logFilm({
+      userId: alex.id,
+      movieId: movie.id,
+      watchedDate: '2024-04-04',
+      rating: 8,
+      liked: false,
+      reviewText: 'Was public once',
+      containsSpoilers: false,
+      visibility: 'public',
+      tags: [],
+    });
+    const seen = async () =>
+      (await getHomeFeed({ id: noor.id, role: 'member' }, { scope: 'everyone', limit: 50 })).some(
+        (item) => item.movie?.id === movie.id,
+      );
+    expect(await seen()).toBe(true);
+    await updateDiaryEntry(alex.id, entry.id, { visibility: 'private' });
+    expect(await seen()).toBe(false);
+  }, 60_000);
+
+  it('keeps a private profile out of other people\u2019s feeds', async () => {
+    const movie = await makeMovie('Private profile', 2002);
+    await updateFilmState(alex.id, movie.id, { rating: 9 });
+    const seen = async (viewer: { id: string; role: 'member' } | null) =>
+      (await getHomeFeed(viewer, { scope: 'everyone', limit: 50 })).some((item) => item.movie?.id === movie.id);
+    expect(await seen({ id: noor.id, role: 'member' })).toBe(true);
+    await db.update(users).set({ profileVisibility: 'private' }).where(eq(users.id, alex.id));
+    try {
+      expect(await seen({ id: noor.id, role: 'member' })).toBe(false);
+      expect(await seen(null)).toBe(false);
+      expect(await seen({ id: alex.id, role: 'member' })).toBe(true);
+    } finally {
+      await db.update(users).set({ profileVisibility: 'public' }).where(eq(users.id, alex.id));
+    }
+  }, 60_000);
+
+  it('hides a list from feeds as soon as it is made private', async () => {
+    const list = await createList({
+      userId: alex.id,
+      title: `Private later ${tag}`,
+      description: null,
+      visibility: 'public',
+      isRanked: false,
+      movieIds: [],
+    });
+    const seen = async () =>
+      (await getHomeFeed({ id: noor.id, role: 'member' }, { scope: 'everyone', limit: 50 })).some(
+        (item) => item.list?.id === list.id,
+      );
+    expect(await seen()).toBe(true);
+    await updateList(list.id, alex.id, { visibility: 'private' });
+    expect(await seen()).toBe(false);
+  }, 60_000);
+
+  it('brings a removed admin back as an ordinary member', async () => {
+    const room = await createClub({
+      ownerId: alex.id,
+      name: `Rejoin ${tag}`,
+      description: null,
+      visibility: 'private',
+      interests: [],
+      imageAssetId: null,
+    });
+    created.clubIds.push(room.id);
+    await joinClubByCode(room.inviteCode, maya.id);
+    await setMemberRole(room.id, alex.id, maya.id, 'admin');
+    expect((await getClubPermissions(room.id, maya.id)).size).toBeGreaterThan(0);
+    await removeMember(room.id, alex.id, maya.id, 'remove');
+    await joinClubByCode(room.inviteCode, maya.id);
+    expect((await getMembership(room.id, maya.id))?.role).toBe('member');
+    expect((await getClubPermissions(room.id, maya.id)).size).toBe(0);
+  }, 60_000);
+
+  it('will not let one club book a night against another club\u2019s round', async () => {
+    const make = (name: string, ownerId: string) =>
+      createClub({ ownerId, name: `${name} ${tag}`, description: null, visibility: 'private', interests: [], imageAssetId: null });
+    const [mine, theirs] = await Promise.all([make('Mine', alex.id), make('Theirs', maya.id)]);
+    created.clubIds.push(mine.id, theirs.id);
+    const round = await startRound({
+      clubId: theirs.id,
+      userId: maya.id,
+      title: 'Theirs',
+      nominationLimitPerMember: 1,
+      nominationsCloseAt: null,
+      votingCloseAt: null,
+    });
+    await db
+      .update(selectionRounds)
+      .set({ status: 'winner_selected' })
+      .where(eq(selectionRounds.id, round.id));
+    await expect(
+      scheduleScreening({
+        clubId: mine.id,
+        roundId: round.id,
+        movieId: heat.id,
+        userId: alex.id,
+        scheduledAt: new Date(Date.now() + 86_400_000),
+        location: null,
+        watchLink: null,
+        notes: null,
+      }),
+    ).rejects.toThrow('That round no longer exists.');
+    const [after] = await db.select().from(selectionRounds).where(eq(selectionRounds.id, round.id));
+    expect(after.status).toBe('winner_selected');
+  }, 60_000);
+
+  it('does not send the text of a removed discussion message', async () => {
+    const room = await createClub({
+      ownerId: alex.id,
+      name: `Removed ${tag}`,
+      description: null,
+      visibility: 'private',
+      interests: [],
+      imageAssetId: null,
+    });
+    created.clubIds.push(room.id);
+    const [screening] = await db
+      .insert(screenings)
+      .values({ clubId: room.id, movieId: heat.id, scheduledAt: new Date(), status: 'completed', createdByUserId: alex.id })
+      .returning();
+    await db.insert(clubDiscussionPosts).values({
+      clubId: room.id,
+      screeningId: screening.id,
+      userId: alex.id,
+      body: 'secret words',
+      deletedAt: new Date(),
+    });
+    const posts = await getDiscussion(screening.id, alex.id);
+    expect(posts).toHaveLength(1);
+    expect(JSON.stringify(posts)).not.toContain('secret words');
   }, 60_000);
 });

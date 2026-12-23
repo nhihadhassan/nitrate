@@ -16,7 +16,7 @@ import {
   type ActivityEvent,
   type Movie,
 } from '@/server/db/schema';
-import { notBlockedSql, type Viewer } from '@/server/privacy';
+import { notBlockedSql, visibilitySql, type Viewer } from '@/server/privacy';
 
 export type FeedEntry = {
   id: string;
@@ -161,6 +161,12 @@ export async function getHomeFeed(
       )`
     : sql`${activityEvents.visibility} = 'public'`;
 
+  // Ratings, likes and watches carry no visibility of their own, so the
+  // profile's setting decides who sees them. Staff get no exception here.
+  const profileVisibility = viewer
+    ? visibilitySql(sql`${users.profileVisibility}`, sql`${users.id}`, { id: viewer.id, role: 'member' })
+    : visibilitySql(sql`${users.profileVisibility}`, sql`${users.id}`, null);
+
   const rows = await db
     .select({
       event: activityEvents,
@@ -192,6 +198,7 @@ export async function getHomeFeed(
         options.before ? lt(activityEvents.createdAt, options.before) : undefined,
         audience,
         visibility,
+        profileVisibility,
         notBlockedSql(sql`${activityEvents.actorId}`, viewer?.id ?? null),
         // Deleted diary entries leave their event behind; skip them.
         or(isNull(activityEvents.diaryEntryId), isNull(diaryEntries.deletedAt)),

@@ -11,6 +11,7 @@ import { formatClubDateTime, formatRuntime, pluralize } from '@/lib/utils';
 import { getCurrentUser } from '@/server/auth/session';
 import { FeaturedPastNight } from '@/components/club/mobile/past-night-card';
 import {
+  canViewClub,
   getClubBySlug,
   getClubHistory,
   getClubStats,
@@ -32,6 +33,9 @@ export default async function ClubHistoryPage({ params }: { params: Promise<{ sl
 
   const user = await getCurrentUser();
   const membership = await getMembership(club.id, user?.id ?? null);
+  // The layout draws the "private club" wall, but Next still renders and sends
+  // this page alongside it. Every club page has to refuse on its own.
+  if (!canViewClub(club, membership)) return null;
   const isMember = membership?.status === 'active';
 
   const [history, stats] = await Promise.all([

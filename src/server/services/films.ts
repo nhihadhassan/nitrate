@@ -314,6 +314,10 @@ export async function logFilm(input: LogFilmInput): Promise<LogFilmResult> {
         .where(eq(diaryEntries.id, existing.id))
         .returning();
       entry = updated;
+      await tx
+        .update(activityEvents)
+        .set({ visibility: updated.visibility })
+        .where(eq(activityEvents.diaryEntryId, updated.id));
     } else {
       const [created] = await tx
         .insert(diaryEntries)
@@ -467,6 +471,12 @@ export async function updateDiaryEntry(
       })
       .where(eq(diaryEntries.id, entryId))
       .returning();
+
+    // The feed reads the event's own visibility, so it has to follow the entry.
+    await tx
+      .update(activityEvents)
+      .set({ visibility: updated.visibility })
+      .where(eq(activityEvents.diaryEntryId, entryId));
 
     if (patch.tags) await syncEntryTags(tx, userId, entryId, patch.tags);
 

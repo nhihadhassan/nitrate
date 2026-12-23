@@ -15,6 +15,7 @@ import { BRAND } from '@/lib/brand';
 import { cadenceLabel } from '@/lib/club-cadence';
 import { getCurrentUser } from '@/server/auth/session';
 import {
+  canViewClub,
   getClubBySlug,
   getClubCoverPosters,
   getClubMembers,
@@ -77,7 +78,7 @@ export default async function ClubLayout({
   const coverPosters = club.imageAssetId ? [] : await getClubCoverPosters(club.id);
 
   // Private clubs render nothing but a wall to non-members.
-  if (club.visibility === 'private' && !isMember) {
+  if (!canViewClub(club, membership)) {
     return (
       <Container size="narrow" className="py-16">
         <EmptyState

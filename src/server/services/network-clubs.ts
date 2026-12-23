@@ -3,7 +3,7 @@ import 'server-only';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { db } from '@/server/db';
-import { blocks, clubJoinRequests, clubMembers, clubs, moderationActions, notifications, users } from '@/server/db/schema';
+import { blocks, clubJoinRequests, clubMemberPermissions, clubMembers, clubs, moderationActions, notifications, users } from '@/server/db/schema';
 import { ConflictError, NotFoundError, PermissionError, ValidationError } from '@/server/errors';
 import { assertCanInteractWith } from '@/server/privacy';
 import { consumeRateLimit } from '@/server/rate-limit';
@@ -20,7 +20,10 @@ async function addActiveMember(tx: Parameters<Parameters<typeof db.transaction>[
   const [existing] = await tx.select().from(clubMembers).where(and(eq(clubMembers.clubId, clubId), eq(clubMembers.userId, userId))).limit(1);
   if (existing?.status === 'active') return false;
   if (existing?.status === 'banned') throw new PermissionError('You cannot join this club.');
-  if (existing) await tx.update(clubMembers).set({ status: 'active', role: 'member', joinedAt: new Date() }).where(eq(clubMembers.id, existing.id));
+  if (existing) {
+    await tx.update(clubMembers).set({ status: 'active', role: 'member', joinedAt: new Date() }).where(eq(clubMembers.id, existing.id));
+    await tx.delete(clubMemberPermissions).where(and(eq(clubMemberPermissions.clubId, clubId), eq(clubMemberPermissions.userId, userId)));
+  }
   else await tx.insert(clubMembers).values({ clubId, userId, role: 'member', status: 'active' });
   await tx.update(clubs).set({ memberCount: sql`${clubs.memberCount} + 1`, updatedAt: new Date() }).where(eq(clubs.id, clubId));
   return true;

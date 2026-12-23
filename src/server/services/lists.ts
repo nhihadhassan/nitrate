@@ -310,6 +310,11 @@ export async function updateList(
       .set({ ...patch, version: sql`${lists.version} + 1`, updatedAt: new Date() })
       .where(eq(lists.id, listId))
       .returning();
+    // The feed reads the event's own visibility, so it has to follow the list.
+    await tx
+      .update(activityEvents)
+      .set({ visibility: updated.visibility })
+      .where(eq(activityEvents.listId, listId));
     await tx.insert(listActivity).values({ listId, actorUserId: userId, action: 'list_updated', metadata: { fields: Object.keys(patch) } });
     return updated;
   });
