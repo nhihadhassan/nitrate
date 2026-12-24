@@ -44,10 +44,12 @@ function todayLocalIso() {
 
 export function LogSheet({
   seed,
+  defaultVisibility,
   onClose,
   onLogged,
 }: {
   seed: LogSheetSeed;
+  defaultVisibility: Visibility;
   onClose: () => void;
   onLogged: (result: { entryId: string; movieSlug: string }) => void;
 }) {
@@ -58,7 +60,7 @@ export function LogSheet({
   const [review, setReview] = useState(seed.initial?.reviewText ?? '');
   const [spoilers, setSpoilers] = useState(seed.initial?.containsSpoilers ?? false);
   const [tagInput, setTagInput] = useState(seed.initial?.tags?.join(', ') ?? '');
-  const [visibility, setVisibility] = useState<Visibility>(seed.initial?.visibility ?? 'public');
+  const [visibility, setVisibility] = useState<Visibility>(seed.initial?.visibility ?? defaultVisibility);
   const [viewingContext, setViewingContext] = useState<'' | 'cinema' | 'home' | 'friend_home' | 'club' | 'festival' | 'travel' | 'other'>(seed.initial?.viewingContext ?? '');
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -136,6 +138,7 @@ export function LogSheet({
         rating,
         liked,
         inWatchlist: false,
+        visibility,
       });
       if (!result.ok) {
         setError(result.error);
