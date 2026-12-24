@@ -112,7 +112,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             },
           ]}
         />
-        <Providers>
+        <Providers defaultVisibility={user?.defaultEntryVisibility ?? 'public'}>
           <AppShell
             user={
               user

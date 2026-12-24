@@ -10,6 +10,7 @@ import { UploadIcon } from '@/components/ui/icons';
 import { FormError } from '@/components/ui/primitives';
 import { useToast } from '@/components/ui/toast';
 import { posterUrl } from '@/lib/images';
+import { VISIBILITY_HINTS, VISIBILITY_LABELS, type Visibility } from '@/lib/types';
 import { cn, pluralize } from '@/lib/utils';
 import {
   confirmImportAction,
@@ -35,6 +36,8 @@ type Batch = {
   status: string;
   counts: Record<string, number>;
   totals: Record<string, number>;
+  /** Set once an import has started, so resuming keeps the same audience. */
+  visibility: Visibility | null;
   rows: Row[];
 };
 
@@ -44,7 +47,15 @@ type Batch = {
  * Matching is driven from here in slices so a 2,000-film export shows steady
  * progress instead of a spinner that might be a timeout.
  */
-export function ImportWizard({ initialBatch, returnTo = null }: { initialBatch: Batch | null; returnTo?: string | null }) {
+export function ImportWizard({
+  initialBatch,
+  defaultVisibility,
+  returnTo = null,
+}: {
+  initialBatch: Batch | null;
+  defaultVisibility: Visibility;
+  returnTo?: string | null;
+}) {
   const router = useRouter();
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -57,6 +68,8 @@ export function ImportWizard({ initialBatch, returnTo = null }: { initialBatch: 
   const [summary, setSummary] = useState<Record<string, number> | null>(
     initialBatch?.status === 'completed' ? initialBatch.totals : null,
   );
+  const [picked, setPicked] = useState<Visibility | null>(null);
+  const visibility = picked ?? batch?.visibility ?? defaultVisibility;
   const [pending, startTransition] = useTransition();
 
   /**
@@ -150,7 +163,7 @@ export function ImportWizard({ initialBatch, returnTo = null }: { initialBatch: 
         setError(result.error);
         return;
       }
-      setBatch({ id: result.data.batchId, status: 'matching', counts: {}, totals: {}, rows: [] });
+      setBatch({ id: result.data.batchId, status: 'matching', counts: {}, totals: {}, visibility: null, rows: [] });
       setRemaining(result.data.staged);
       setTotal(result.data.staged);
     });
@@ -181,7 +194,7 @@ export function ImportWizard({ initialBatch, returnTo = null }: { initialBatch: 
           <Button asChild variant="primary">
             <Link href={returnTo ?? '/'}>{returnTo ? 'Continue setup' : 'Go to your feed'}</Link>
           </Button>
-          <Button variant="outline" onClick={() => { setSummary(null); setBatch(null); }}>
+          <Button variant="outline" onClick={() => { setSummary(null); setBatch(null); setPicked(null); }}>
             Import more
           </Button>
         </div>
@@ -321,6 +334,29 @@ export function ImportWizard({ initialBatch, returnTo = null }: { initialBatch: 
       ) : null}
 
       <section className="border-t border-line pt-6">
+        <fieldset className="mb-6" disabled={pending}>
+          <legend className="mb-2 text-sm font-medium">Who can see your imported diary and reviews?</legend>
+          <div className="grid gap-1.5 sm:grid-cols-3">
+            {(Object.keys(VISIBILITY_LABELS) as Visibility[]).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setPicked(option)}
+                aria-pressed={visibility === option}
+                className={cn(
+                  'min-h-11 rounded-md border px-3 py-2 text-left transition-colors',
+                  visibility === option ? 'border-ember/40 bg-ember/10' : 'border-line hover:border-line-strong',
+                )}
+              >
+                <span className="block text-sm font-medium">{VISIBILITY_LABELS[option]}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted">{VISIBILITY_HINTS[option]}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-dim">
+            Imported lists are always private. Films already in your diary keep their current setting.
+          </p>
+        </fieldset>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
             Ready to import {pluralize(matched.length + ambiguous.length, 'row')}.
@@ -336,7 +372,7 @@ export function ImportWizard({ initialBatch, returnTo = null }: { initialBatch: 
                 // request for the whole batch outlives the invocation.
                 let previous = Infinity;
                 for (;;) {
-                  const result = await confirmImportAction(batch.id);
+                  const result = await confirmImportAction(batch.id, visibility);
                   if (!result.ok) {
                     setError(result.error);
                     return;

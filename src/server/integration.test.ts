@@ -79,7 +79,7 @@ import {
 import { flushEmailQueue } from '@/server/email/queue';
 import { resolveMovie } from '@/server/movies/catalog';
 import { pruneCatalogue } from '@/server/movies/cleanup';
-import { runImport } from '@/server/import/letterboxd';
+import { matchBatch, runImport } from '@/server/import/letterboxd';
 import { wheelWinnerEmail } from '@/server/email/templates';
 import { consumeRateLimit } from '@/server/rate-limit';
 import { getHomeFeed } from '@/server/services/feed';
@@ -1152,12 +1152,12 @@ suite('nitrate integration', () => {
     );
 
     // One row per slice, so two rows must take two calls.
-    const first = await runImport(maya.id, batch.id, 1);
+    const first = await runImport(maya.id, batch.id, { limit: 1 });
     expect(first.done).toBe(false);
     expect(first.remaining).toBe(1);
     expect(first.summary.watchlist).toBe(1);
 
-    const second = await runImport(maya.id, batch.id, 1);
+    const second = await runImport(maya.id, batch.id, { limit: 1 });
     expect(second.done).toBe(true);
     expect(second.remaining).toBe(0);
     // Accumulated across both slices rather than reset by the second.
@@ -1178,6 +1178,40 @@ suite('nitrate integration', () => {
       .where(and(eq(importRows.batchId, batch.id), eq(importRows.matchStatus, 'matched')));
     expect(leftover).toBe(0);
 
+    await db.delete(importBatches).where(eq(importBatches.id, batch.id));
+  }, 60_000);
+
+  it('keeps the chosen audience for the whole import, even when it is resumed', async () => {
+    const [batch] = await db
+      .insert(importBatches)
+      .values({ userId: maya.id, fileNames: ['diary.csv'], status: 'preview', totals: {} })
+      .returning();
+    await db.insert(importRows).values(
+      [heat, stalker].map((movie, index) => ({
+        batchId: batch.id,
+        kind: 'review' as const,
+        rawTitle: movie.title,
+        rawYear: movie.year,
+        payload: { watchedDate: `2011-03-0${index + 1}`, rating: 8, review: 'Imported thoughts.' },
+        matchedMovieId: movie.id,
+        matchStatus: 'matched' as const,
+        dedupeKey: `${tag}-audience-${index}`,
+      })),
+    );
+
+    await runImport(maya.id, batch.id, { limit: 1, visibility: 'private' });
+    // Resumed without a choice: the saved one wins over the account default.
+    await runImport(maya.id, batch.id, { limit: 1 });
+
+    const entries = await db
+      .select({ visibility: diaryEntries.visibility })
+      .from(diaryEntries)
+      .where(eq(diaryEntries.importBatchId, batch.id));
+    expect(entries.map((entry) => entry.visibility)).toEqual(['private', 'private']);
+
+    await expect(matchBatch(noor.id, batch.id)).rejects.toThrow('not your import');
+
+    await db.delete(diaryEntries).where(eq(diaryEntries.importBatchId, batch.id));
     await db.delete(importBatches).where(eq(importBatches.id, batch.id));
   }, 60_000);
 

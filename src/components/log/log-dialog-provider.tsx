@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 import { LogSheet, type LogSheetSeed } from '@/components/log/log-sheet';
+import type { Visibility } from '@/lib/types';
 
 type OpenOptions = LogSheetSeed;
 
@@ -17,7 +18,14 @@ const LogDialogContext = createContext<{
  * finished screening — so the sheet lives once at the root and is opened through
  * context rather than re-mounted per call site.
  */
-export function LogDialogProvider({ children }: { children: React.ReactNode }) {
+export function LogDialogProvider({
+  children,
+  defaultVisibility,
+}: {
+  children: React.ReactNode;
+  /** The member's own setting for new diary entries. */
+  defaultVisibility: Visibility;
+}) {
   const [seed, setSeed] = useState<OpenOptions | null>(null);
   const router = useRouter();
 
@@ -32,6 +40,7 @@ export function LogDialogProvider({ children }: { children: React.ReactNode }) {
       {seed ? (
         <LogSheet
           seed={seed}
+          defaultVisibility={defaultVisibility}
           onClose={close}
           onLogged={() => {
             close();

@@ -197,7 +197,7 @@ export async function quickRateAction(input: {
       watched: true,
       rating: input.rating,
       liked: input.liked,
-    });
+    }, { visibility: user.defaultEntryVisibility });
     return null;
   });
 }

@@ -123,6 +123,7 @@ const stateSchema = filmRef.and(
     liked: z.boolean().optional(),
     rating: z.number().int().min(1).max(10).nullable().optional(),
     inWatchlist: z.boolean().optional(),
+    visibility: visibilityEnum.optional(),
   }),
 );
 
@@ -141,6 +142,9 @@ export async function updateFilmStateAction(
       liked: parsed.liked,
       rating: parsed.rating,
       inWatchlist: parsed.inWatchlist,
+    }, {
+      // A quick tap has no audience picker, so it follows the member's setting.
+      visibility: parsed.visibility ?? user.defaultEntryVisibility,
     });
 
     if (before) {
