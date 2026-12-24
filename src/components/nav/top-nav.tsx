@@ -145,7 +145,7 @@ function SearchTrigger({ onClick }: { onClick: () => void }) {
     >
       <SearchIcon className="h-4 w-4" />
       <span className="flex-1 text-left">Films, people, clubs…</span>
-      <kbd className="hidden rounded-xs border border-line px-1 py-px text-[0.625rem] lg:block">
+      <kbd className="hidden rounded-xs border border-line px-1 py-px text-xs lg:block">
         ⌘K
       </kbd>
     </button>

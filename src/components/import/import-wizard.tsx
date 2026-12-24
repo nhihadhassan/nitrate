@@ -393,7 +393,7 @@ function ResolveRow({ row, onResolved }: { row: Row; onResolved: () => void }) {
           {row.rawTitle}
           {row.rawYear ? <span className="ml-1.5 text-xs text-dim tabular">{row.rawYear}</span> : null}
         </p>
-        <span className="shrink-0 text-[0.6875rem] uppercase tracking-wide text-dim">{row.kind}</span>
+        <span className="shrink-0 text-xs uppercase tracking-wide text-dim">{row.kind}</span>
       </div>
 
       {resolved ? (
@@ -424,7 +424,7 @@ function ResolveRow({ row, onResolved }: { row: Row; onResolved: () => void }) {
                   ) : null}
                   <span className="min-w-0">
                     <span className="block truncate">{candidate.title}</span>
-                    <span className="text-[0.625rem] text-dim tabular">{candidate.year}</span>
+                    <span className="text-xs text-dim tabular">{candidate.year}</span>
                   </span>
                 </button>
               </li>
@@ -463,7 +463,7 @@ function ResolveRow({ row, onResolved }: { row: Row; onResolved: () => void }) {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-[0.6875rem] uppercase tracking-wide text-dim">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-dim">{label}</dt>
       <dd className="font-display text-2xl tabular">{value}</dd>
     </div>
   );

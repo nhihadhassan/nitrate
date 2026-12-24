@@ -203,10 +203,10 @@ export function PickScreen({
                     </span>
                   ) : null}
                 </span>
-                <span className="w-full truncate text-[0.6875rem] text-muted">
+                <span className="w-full truncate text-xs text-muted">
                   {member.displayName}
                 </span>
-                <span className={cn('text-[0.625rem]', isReady ? 'text-jade' : 'text-dim')}>
+                <span className={cn('text-xs', isReady ? 'text-jade' : 'text-dim')}>
                   {isReady ? 'picked' : 'deciding'}
                 </span>
               </li>
@@ -410,7 +410,7 @@ export function PickScreen({
 
             <Press className="mt-2.5">
               <Button
-                variant="iris"
+                variant="primary"
                 size="lg"
                 className="w-full justify-center"
                 onClick={submit}

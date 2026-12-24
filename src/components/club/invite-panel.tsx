@@ -71,7 +71,7 @@ export function ClubInvitePanel({
         <code className="min-w-0 flex-1 truncate rounded-md border border-line bg-canvas px-2.5 py-1.5 text-xs text-muted">
           {link ?? standingUrl}
         </code>
-        <Button variant="iris" size="sm" onClick={() => share(link ?? standingUrl)}>
+        <Button variant="primary" size="sm" onClick={() => share(link ?? standingUrl)}>
           Share
         </Button>
       </div>

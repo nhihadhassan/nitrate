@@ -91,7 +91,7 @@ export function RoundControls({
               <FilmIcon className="h-10 w-10 drop-shadow-[0_5px_14px_rgb(0_0_0/0.55)]" />
             </span>
             <span className="relative min-w-0">
-              <span className="eyebrow block text-[0.625rem] tracking-[0.24em] text-dim">Next selection</span>
+              <span className="eyebrow block text-xs tracking-[0.24em] text-dim">Next selection</span>
               <span className="mt-1 block font-display text-[1.45rem] leading-none text-text">
                 Choose next movie
               </span>
@@ -116,7 +116,7 @@ export function RoundControls({
             <ChevronRightIcon className="relative h-5 w-5 text-muted transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-text" />
           </button>
         ) : (
-          <Button variant="iris" onClick={() => router.push(`/club/${clubSlug}/round/new`)}>
+          <Button variant="primary" onClick={() => router.push(`/club/${clubSlug}/round/new`)}>
             Choose the next movie
           </Button>
         )}
@@ -129,7 +129,7 @@ export function RoundControls({
       {status === 'nominations_open' && picksExpired && !picksClosed && canStartWheel ? (
         <>
           <Button
-            variant="iris"
+            variant="primary"
             size="sm"
             disabled={pending || nominationCount < 2}
             onClick={() =>
@@ -170,7 +170,7 @@ export function RoundControls({
 
       {status === 'nominations_open' && mode !== 'wheel' && isAdmin ? (
         <Button
-          variant={allMembersPicked || picksClosed ? 'iris' : 'outline'}
+          variant={allMembersPicked || picksClosed ? 'primary' : 'outline'}
           size="sm"
           disabled={pending || nominationCount < 2 || (!allMembersPicked && !picksClosed)}
           title={nominationCount < 2 ? 'At least two movie picks are needed' : undefined}
@@ -192,7 +192,7 @@ export function RoundControls({
 
       {status === 'voting_open' && isAdmin ? (
         <Button
-          variant="iris"
+          variant="primary"
           size="sm"
           disabled={pending}
           onClick={() =>
@@ -258,7 +258,7 @@ export function RoundControls({
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setExtending(false)} disabled={pending}>Cancel</Button>
               <Button
-                variant="iris"
+                variant="primary"
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
@@ -337,7 +337,7 @@ export function StartRoundSheet({
             Cancel
           </Button>
           <Button
-            variant="iris"
+            variant="primary"
             disabled={pending}
             onClick={() => {
               setError(null);

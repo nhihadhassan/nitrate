@@ -61,11 +61,11 @@ export function ClubShortlist({
                 {item.movie.title}
                 {item.movie.year ? <span className="ml-1.5 font-normal text-dim tabular">{item.movie.year}</span> : null}
               </Link>
-              <p className="mt-0.5 truncate text-[0.6875rem] leading-relaxed text-muted">
+              <p className="mt-0.5 truncate text-xs leading-relaxed text-muted">
                 {item.reasons.map(shortlistReasonLabel).join(' · ')}
               </p>
               {item.ownedFormats?.length ? (
-                <p className="mt-0.5 text-[0.6875rem] font-medium text-iris">Owned · {item.ownedFormats.join(', ')}</p>
+                <p className="mt-0.5 text-xs font-medium text-iris">Owned · {item.ownedFormats.join(', ')}</p>
               ) : null}
             </div>
             {canPick && roundId ? (

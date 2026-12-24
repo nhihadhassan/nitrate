@@ -39,10 +39,10 @@ export default async function ClubsPage() {
         {user ? (
           <div className="flex gap-2">
             <Button asChild variant="outline"><Link href="#join-club">Enter invite</Link></Button>
-            <Button asChild variant="iris"><Link href="/clubs/new">New club</Link></Button>
+            <Button asChild variant="primary"><Link href="/clubs/new">New club</Link></Button>
           </div>
         ) : (
-          <Button asChild variant="iris" size="lg">
+          <Button asChild variant="primary" size="lg">
             <Link href="/signup">Join to start one</Link>
           </Button>
         )}
@@ -62,7 +62,7 @@ export default async function ClubsPage() {
               description="Start one and send the invite link to the group chat. It takes about thirty seconds."
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  <Button asChild variant="iris">
+                  <Button asChild variant="primary">
                     <Link href="/clubs/new">Create a club</Link>
                   </Button>
                 </div>
@@ -117,7 +117,7 @@ export default async function ClubsPage() {
           title="Most clubs run privately"
           description="Public clubs are the exception — most groups keep theirs invisible to outsiders by design. Create an account and start one with your own friends instead."
           action={
-            <Button asChild variant="iris">
+            <Button asChild variant="primary">
               <Link href="/signup">Join to start one</Link>
             </Button>
           }

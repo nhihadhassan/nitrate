@@ -149,7 +149,7 @@ export default async function ClubLayout({
                   {club.interests.map((interest) => (
                     <li
                       key={interest}
-                      className="rounded-xs border border-line px-2 py-0.5 text-[0.6875rem] text-muted"
+                      className="rounded-xs border border-line px-2 py-0.5 text-xs text-muted"
                     >
                       {interest}
                     </li>
@@ -159,7 +159,7 @@ export default async function ClubLayout({
             </div>
 
             {!isMember && club.visibility === 'public' && user ? (
-              <Button asChild variant="iris" className="shrink-0">
+              <Button asChild variant="primary" className="shrink-0">
                 <Link href={`/join/${club.inviteCode}`}>Join club</Link>
               </Button>
             ) : null}

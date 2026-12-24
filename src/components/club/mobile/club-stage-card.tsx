@@ -64,7 +64,7 @@ export function ClubStageCardView({
             <FilmIcon className="h-9 w-9 drop-shadow-[0_5px_14px_rgb(0_0_0/0.55)]" />
           </span>
           <span className="relative min-w-0">
-            <span className="eyebrow block text-[0.625rem] tracking-[0.22em] text-dim">Next selection</span>
+            <span className="eyebrow block text-xs tracking-[0.22em] text-dim">Next selection</span>
             <span
               id="club-next-selection-headline"
               className="mt-1 block font-display text-[1.35rem] leading-none text-text"

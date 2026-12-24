@@ -44,7 +44,7 @@ export default async function DiscoverySettingsPage() {
                 key={`${person.id}:${film.id}`}
                 film={film}
                 size="sm"
-                footer={<p className="mt-0.5 truncate text-[0.6875rem] text-dim">{person.name} · {releaseDate ?? 'date unknown'}</p>}
+                footer={<p className="mt-0.5 truncate text-xs text-dim">{person.name} · {releaseDate ?? 'date unknown'}</p>}
               />
             ))}
           </PosterGrid>

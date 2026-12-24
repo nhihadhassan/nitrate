@@ -15,7 +15,7 @@ export function RecommendationContext({
 }) {
   if (!reasons.length) return null;
   return (
-    <p className="mt-1.5 line-clamp-2 text-[0.6875rem] leading-relaxed text-ember">
+    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ember">
       {reasons.slice(0, 2).map(recommendationReasonLabel).join(' · ')}
     </p>
   );

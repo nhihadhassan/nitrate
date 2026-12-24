@@ -51,7 +51,7 @@ export function RateNightCard({
           className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-canvas-raised via-canvas-raised/85 to-transparent"
         />
 
-        <p className="absolute left-4 top-4 text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-iris">
+        <p className="absolute left-4 top-4 text-xs font-medium uppercase tracking-[0.18em] text-iris">
           After movie night
         </p>
 
@@ -69,7 +69,7 @@ export function RateNightCard({
       <div className="p-4 pt-1">
         <Link
           href={href}
-          className="flex min-h-12 w-full items-center justify-center rounded-full bg-iris px-5 text-[0.9375rem] font-medium text-inverse focus-visible:outline-2 focus-visible:outline-iris focus-visible:outline-offset-2"
+          className="flex min-h-12 w-full items-center justify-center rounded-full bg-ember px-5 text-[0.9375rem] font-medium text-inverse focus-visible:outline-2 focus-visible:outline-iris focus-visible:outline-offset-2"
         >
           Rate it
         </Link>

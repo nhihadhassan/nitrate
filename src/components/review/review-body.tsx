@@ -45,7 +45,7 @@ export function ReviewBody({
   return (
     <div className={className}>
       {containsSpoilers ? (
-        <p className="mb-1.5 text-[0.6875rem] font-medium uppercase tracking-wide text-amber">
+        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-amber">
           Spoilers
         </p>
       ) : null}

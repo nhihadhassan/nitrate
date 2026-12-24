@@ -162,7 +162,7 @@ export function ScreeningPoll({
                   <Button
                     type="button"
                     size="sm"
-                    variant={best?.id === option.id ? 'iris' : 'outline'}
+                    variant={best?.id === option.id ? 'primary' : 'outline'}
                     className="ml-auto min-h-11 sm:min-h-9"
                     disabled={pending}
                     onClick={() => {

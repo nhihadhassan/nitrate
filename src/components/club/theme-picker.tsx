@@ -257,7 +257,7 @@ export function ThemePicker({
                 <Button variant="ghost" size="sm" onClick={() => setCustomOpen(false)}>
                   Cancel
                 </Button>
-                <Button variant="iris" size="sm" disabled={!customName.trim()} onClick={selectCustom}>
+                <Button variant="primary" size="sm" disabled={!customName.trim()} onClick={selectCustom}>
                   Use this theme
                 </Button>
               </div>
@@ -284,7 +284,7 @@ export function ThemePicker({
             >
               Customize round settings
             </button>
-            <Button variant="iris" disabled={!selected || pending} onClick={handleContinue}>
+            <Button variant="primary" disabled={!selected || pending} onClick={handleContinue}>
               {pending ? 'Starting…' : 'Continue to movie suggestions →'}
             </Button>
           </div>
@@ -348,7 +348,7 @@ function ThemeCard({
 
       <span className="min-w-0 flex-1 sm:p-4">
         {label ? (
-          <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-ember/30 bg-ember/10 px-2 py-0.5 text-[0.6875rem] font-medium uppercase tracking-wide text-ember">
+          <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-ember/30 bg-ember/10 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-ember">
             <span aria-hidden>{theme.emoji}</span>
             {label}
           </span>

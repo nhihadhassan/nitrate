@@ -107,7 +107,7 @@ export default async function ProfileFilmsPage({
                       />
                       {state.liked ? (
                         <LikeMark
-                          className="text-[0.6875rem] text-rose"
+                          className="text-xs text-rose"
                           label={`${profile.displayName} liked this film`}
                         />
                       ) : null}

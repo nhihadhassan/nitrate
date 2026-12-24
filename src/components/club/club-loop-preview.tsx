@@ -22,7 +22,7 @@ export function ClubLoopPreview({ compact = false }: { compact?: boolean }) {
           )}
           data-reveal="card"
         >
-          <span className="font-display text-lg text-ember/70 tabular">{number}</span>
+          <span className="font-display text-lg text-ember tabular">{number}</span>
           <p className="mt-3 font-medium">{title}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted">{body}</p>
         </li>

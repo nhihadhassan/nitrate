@@ -103,7 +103,7 @@ export async function LandingPage() {
       <Container className="py-16 sm:py-24">
         <div className="grid gap-14 md:grid-cols-3 md:gap-10">
           <section className="min-w-0">
-            <p className="font-display text-3xl text-ember/70 tabular">01</p>
+            <p className="font-display text-3xl text-ember tabular">01</p>
             <p className="eyebrow mt-3">Your films</p>
             <h2 className="mt-1.5 text-xl leading-snug">Keep the diary you actually reread</h2>
             <p className="mt-2.5 text-sm leading-relaxed text-muted">
@@ -118,14 +118,14 @@ export async function LandingPage() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{exampleFilm.title}</p>
                   <Stars value={9} size="sm" />
-                  <p className="text-[0.6875rem] text-dim">Example diary entry</p>
+                  <p className="text-xs text-dim">Example diary entry</p>
                 </div>
               </div>
             ) : null}
           </section>
 
           <section className="min-w-0">
-            <p className="font-display text-3xl text-ember/70 tabular">02</p>
+            <p className="font-display text-3xl text-ember tabular">02</p>
             <p className="eyebrow mt-3">Their films</p>
             <h2 className="mt-1.5 text-xl leading-snug">Discover through people, not an algorithm</h2>
             <p className="mt-2.5 text-sm leading-relaxed text-muted">
@@ -140,7 +140,7 @@ export async function LandingPage() {
           </section>
 
           <section className="min-w-0">
-            <p className="font-display text-3xl text-ember/70 tabular">03</p>
+            <p className="font-display text-3xl text-ember tabular">03</p>
             <p className="eyebrow mt-3">Our films</p>
             <h2 className="mt-1.5 text-xl leading-snug">Decide together, then remember it</h2>
             <p className="mt-2.5 text-sm leading-relaxed text-muted">
@@ -150,7 +150,7 @@ export async function LandingPage() {
             {wheelSegments.length >= 2 ? (
               <div className="mt-5">
                 <Wheel segments={wheelSegments} winnerIndex={null} spinning={false} size={176} />
-                <p className="mt-3 text-center text-[0.6875rem] text-dim">
+                <p className="mt-3 text-center text-xs text-dim">
                   An example round — real films, no winner picked
                 </p>
               </div>
@@ -167,7 +167,7 @@ export async function LandingPage() {
               This is what taste looks like. One place to choose, watch and remember films with the people who matter.
             </p>
             <div className="mt-7 text-left"><ClubLoopPreview compact /></div>
-            <Button asChild variant="iris" size="lg" className="mt-8">
+            <Button asChild variant="primary" size="lg" className="mt-8">
               <Link href="/signup">Start a club</Link>
             </Button>
           </div>

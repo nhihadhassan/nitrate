@@ -121,7 +121,7 @@ function VisibilityChoice({
             )}
           >
             <span className="block text-sm font-medium">{VISIBILITY_LABELS[option]}</span>
-            <span className="mt-0.5 block text-[0.6875rem] leading-snug text-dim">
+            <span className="mt-0.5 block text-xs leading-snug text-dim">
               {VISIBILITY_HINTS[option]}
             </span>
           </button>

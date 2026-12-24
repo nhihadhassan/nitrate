@@ -57,7 +57,7 @@ export function BottomNav({ user, unreadCount }: { user: NavUser | null; unreadC
                 href={item.href}
                 aria-current={item.active ? 'page' : undefined}
                 className={cn(
-                  'relative flex h-full min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden px-0.5 text-[0.625rem] font-medium transition-colors active:scale-[0.96]',
+                  'relative flex h-full min-w-0 touch-manipulation flex-col items-center justify-center gap-1 overflow-hidden px-0.5 text-xs font-medium transition-colors active:scale-[0.96]',
                   item.active ? 'text-ember' : 'text-dim hover:text-muted',
                 )}
               >

@@ -356,7 +356,7 @@ function Thread({
                 ))}
               </div>
             ) : gifSearchConfigured ? <p className="mt-3 text-sm text-muted">No GIFs found. Try another search.</p> : null}
-            {gifSearchConfigured ? <p className="mt-2 text-right text-[0.6875rem] text-dim">GIFs by Tenor</p> : null}
+            {gifSearchConfigured ? <p className="mt-2 text-right text-xs text-dim">GIFs by Tenor</p> : null}
           </div>
         ) : null}
 
@@ -528,7 +528,7 @@ function PostBody({ body, gifUrl, isReview }: { body: string; gifUrl: string | n
   const match = IMAGE_MARKER.exec(body);
   const text = body.replace(IMAGE_MARKER, '').trim();
   return <div className={cn('mt-1.5', isReview && 'rounded-md border-l-2 border-ember/50 pl-3')}>
-    {isReview ? <p className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-ember">Club review</p> : null}
+    {isReview ? <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ember">Club review</p> : null}
     {text ? <p className="break-words whitespace-pre-wrap text-[0.9375rem] leading-relaxed text-muted [overflow-wrap:anywhere]">{text}</p> : null}
     {match ? <div className="relative mt-2 aspect-[4/3] max-w-sm overflow-hidden rounded-lg border border-line"><Image src={`/media/${match[1]}`} alt="Discussion attachment" fill sizes="(max-width: 640px) 80vw, 384px" className="object-cover" unoptimized /></div> : null}
     {gifUrl ? <div className="relative mt-2 aspect-video max-w-sm overflow-hidden rounded-lg border border-line bg-surface"><Image src={gifUrl} alt="GIF shared in the club discussion" fill sizes="(max-width: 640px) 80vw, 384px" className="object-contain" unoptimized /></div> : null}

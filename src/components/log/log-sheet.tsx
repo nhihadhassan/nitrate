@@ -190,7 +190,7 @@ export function LogSheet({
               {poster ? (
                 <Image src={poster} alt="" fill sizes="72px" className="object-cover" />
               ) : (
-                <span className="flex h-full items-center justify-center p-1 text-center text-[0.625rem] text-dim">
+                <span className="flex h-full items-center justify-center p-1 text-center text-xs text-dim">
                   {film.title}
                 </span>
               )}
@@ -199,7 +199,7 @@ export function LogSheet({
               <p className="font-display text-xl leading-tight">{film.title}</p>
               {film.year ? <p className="text-sm text-dim tabular">{film.year}</p> : null}
               {isRewatch ? (
-                <p className="mt-1.5 inline-flex items-center gap-1 rounded-xs bg-iris/12 px-1.5 py-0.5 text-[0.6875rem] font-medium text-iris">
+                <p className="mt-1.5 inline-flex items-center gap-1 rounded-xs bg-iris/12 px-1.5 py-0.5 text-xs font-medium text-iris">
                   Rewatch — your earlier entries stay untouched
                 </p>
               ) : null}

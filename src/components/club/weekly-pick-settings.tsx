@@ -73,7 +73,7 @@ export function WeeklyPickSettings({
 
       <div className="mt-4 flex justify-end">
         <Button
-          variant="iris"
+          variant="primary"
           size="sm"
           disabled={pending}
           onClick={() =>

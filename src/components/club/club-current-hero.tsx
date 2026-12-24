@@ -56,7 +56,7 @@ export function ClubCurrentHero({
           {going.length ? <div className="mt-3"><AvatarStack users={going} max={6} /><span className="ml-3 text-xs text-dim">{going.length} going</span></div> : null}
           {view.actionLabel && actionHref ? (
             <div className="mt-5">
-              <Button asChild variant="iris" size="lg">
+              <Button asChild variant="primary" size="lg">
                 {actionHref.startsWith('#')
                   ? <a href={actionHref}>{view.actionLabel}</a>
                   : <Link href={actionHref}>{view.actionLabel}</Link>}

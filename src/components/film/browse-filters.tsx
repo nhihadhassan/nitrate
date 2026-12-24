@@ -58,7 +58,7 @@ export function BrowseFilters({
     <div className="sm:hidden">
       <Button variant="outline" className="min-w-0 max-w-full justify-start gap-2" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <span className="truncate">{label}</span>
-        {active.length ? <span className="shrink-0 rounded-full bg-ember/15 px-1.5 py-0.5 text-[0.625rem] text-ember">{active.length}</span> : null}
+        {active.length ? <span className="shrink-0 rounded-full bg-ember/15 px-1.5 py-0.5 text-xs text-ember">{active.length}</span> : null}
         <ChevronDownIcon className="ml-auto h-4 w-4 shrink-0" />
       </Button>
     </div>

@@ -78,7 +78,7 @@ export function ImageUpload({
             setPreview(null);
             onChange(null);
           }}
-          className="mt-1.5 block w-20 text-center text-[0.6875rem] text-dim hover:text-rose"
+          className="mt-1.5 block w-20 text-center text-xs text-dim hover:text-rose"
         >
           Remove
         </button>

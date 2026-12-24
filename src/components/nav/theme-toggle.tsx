@@ -40,7 +40,7 @@ export function ThemeToggle({ withLabel }: { withLabel?: boolean }) {
   if (withLabel) {
     return (
       <div>
-        <p className="mb-1.5 text-[0.6875rem] font-medium uppercase tracking-wide text-dim">Theme</p>
+        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-dim">Theme</p>
         <div role="radiogroup" aria-label="Theme" className="flex gap-1">
           {OPTIONS.map((option) => (
             <button

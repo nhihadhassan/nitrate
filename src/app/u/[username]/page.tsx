@@ -101,7 +101,7 @@ export default async function ProfileOverviewPage({ params }: Params) {
                       />
                       {state.liked ? (
                         <LikeMark
-                          className="text-[0.6875rem] text-rose"
+                          className="text-xs text-rose"
                           label={`${profile.displayName} liked this film`}
                         />
                       ) : null}
@@ -149,7 +149,7 @@ export default async function ProfileOverviewPage({ params }: Params) {
                     </Link>
                     {movie.year ? <span className="text-xs text-dim tabular">{movie.year}</span> : null}
                     <Stars value={entry.rating} size="xs" labelPrefix={`${profile.displayName} rated this`} />
-                    {entry.liked ? <LikeMark className="text-[0.6875rem] text-rose" label={`${profile.displayName} liked this film`} /> : null}
+                    {entry.liked ? <LikeMark className="text-xs text-rose" label={`${profile.displayName} liked this film`} /> : null}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-dim">
                     <time dateTime={entry.watchedDate} className="sm:hidden">
@@ -360,7 +360,7 @@ export default async function ProfileOverviewPage({ params }: Params) {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[0.6875rem] uppercase tracking-wide text-dim">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-dim">{label}</dt>
       <dd className="font-display text-3xl leading-tight tabular">{value}</dd>
     </div>
   );

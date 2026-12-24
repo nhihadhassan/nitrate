@@ -88,7 +88,7 @@ export function WinnerReveal({
               {tied ? ' · tie broken by earliest pick' : ''}
             </p>
             <div className="animate-rise mt-8 flex flex-wrap justify-center gap-2">
-              <Button asChild variant="iris">
+              <Button asChild variant="primary">
                 <Link href={filmHref({ slug })}>See the film</Link>
               </Button>
               <Button variant="outline" onClick={onClose}>

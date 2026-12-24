@@ -69,7 +69,7 @@ export function ScreeningAdminControls({
   return (
     <div className={mobileCards ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-2'}>
       <Button
-        variant="iris"
+        variant="primary"
         size="sm"
         className={mobileCards ? 'min-h-16 justify-center rounded-lg' : undefined}
         disabled={pending}

@@ -337,7 +337,7 @@ export default async function FilmPage({ params }: Params) {
                       {member.name}
                     </p>
                     {member.character ? (
-                      <p className="truncate text-[0.6875rem] text-dim">{member.character}</p>
+                      <p className="truncate text-xs text-dim">{member.character}</p>
                     ) : null}
                   </Link>
                 </li>
@@ -651,7 +651,7 @@ function ClubRatings({
               >
                 {club.name}
               </Link>
-              <p className="text-[0.6875rem] text-dim">
+              <p className="text-xs text-dim">
                 {club.watchedOn ? `Watched ${relativeTime(club.watchedOn)}` : 'Watched together'}
                 {club.count ? ` · ${pluralize(club.count, 'rating')}` : ''}
               </p>

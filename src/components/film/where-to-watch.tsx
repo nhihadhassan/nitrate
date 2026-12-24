@@ -28,7 +28,7 @@ function ProviderRow({ options }: { options: WatchOption[] }) {
               className="rounded-sm"
             />
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-surface-strong text-[0.625rem] text-dim">
+            <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-surface-strong text-xs text-dim">
               {option.name.slice(0, 2)}
             </span>
           )}
@@ -82,7 +82,7 @@ export function WhereToWatch({ availability }: { availability: WatchAvailability
           </div>
         ) : null}
       </div>
-      <p className="mt-3 text-[0.6875rem] text-dim">
+      <p className="mt-3 text-xs text-dim">
         In {regionLabel(region)}. Streaming data from JustWatch, via TMDB.
         {link ? (
           <>
