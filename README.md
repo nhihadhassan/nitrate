@@ -7,11 +7,11 @@ lists, discover people with shared taste, and organize a group from movie ideas
 through picks, a wheel or vote, scheduling, and post-film discussion.
 
 The local folder is still named **LetterCube**; the product is
-**Reel Talk**, while the repository and hosting project keep the older name
-**Nitrate**. Product copy comes from `src/lib/brand.ts`.
+**Reel Talk**, and so are the repository and hosting project. Internal names such as
+the `nitrate` database schema keep the older name on purpose. Product copy comes from `src/lib/brand.ts`.
 
-[Live app](https://nitrate-iota.vercel.app) ·
-[GitHub](https://github.com/nhihadhassan/nitrate)
+[Live app](https://reeltalk.nhihadhassan.ca) ·
+[GitHub](https://github.com/nhihadhassan/reel-talk)
 
 ## Current capabilities
 
