@@ -73,10 +73,12 @@ sees them:
 - the `nitrate` Postgres schema and the `nitrate_app` role
 - the `nitrate_session` cookie and the `nitrate-theme` localStorage key
 - the `nitrate-*` CSS animation names
-- the GitHub repo, the Vercel project, and therefore the live URL
+- the old `nitrate-iota.vercel.app` address, which must keep working for links
+  already shared
 
-The URL is the only one of these a user might notice. Changing it needs
-account-level Vercel permissions and breaks any link already shared.
+The GitHub repo and the Vercel project were renamed to `reel-talk` on
+24 December 2026. GitHub forwards the old repository links, and renaming the
+Vercel project left both site addresses in place.
 
 ---
 
