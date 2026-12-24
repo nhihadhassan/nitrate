@@ -33,4 +33,7 @@ if (testUrl) {
   }
   process.env.DATABASE_URL = testUrl;
   process.env.DIRECT_DATABASE_URL = process.env.TEST_DIRECT_DATABASE_URL?.trim() || testUrl;
+  // The suite flushes the email queue. Without a key that goes to the console
+  // transport; a real key in .env.local would send actual mail.
+  delete process.env.RESEND_API_KEY;
 }
