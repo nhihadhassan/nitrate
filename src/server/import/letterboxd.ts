@@ -9,10 +9,12 @@ import {
   importBatches,
   importRows,
   movies,
+  users,
   type ImportBatch,
   type ImportRow,
 } from '@/server/db/schema';
 import { NotFoundError, PermissionError, ValidationError } from '@/server/errors';
+import type { Visibility } from '@/lib/types';
 import { ensureMovieByProviderId } from '@/server/movies/catalog';
 import { withProvider } from '@/server/movies/provider';
 import { logFilm, updateFilmState } from '@/server/services/films';
@@ -268,7 +270,19 @@ async function matchRow(row: PendingRow): Promise<void> {
  */
 const SLICE_CONCURRENCY = 8;
 
-export async function matchBatch(batchId: string, limit = 24): Promise<{ remaining: number }> {
+export async function matchBatch(
+  userId: string,
+  batchId: string,
+  limit = 24,
+): Promise<{ remaining: number }> {
+  const [batch] = await db
+    .select({ userId: importBatches.userId })
+    .from(importBatches)
+    .where(eq(importBatches.id, batchId))
+    .limit(1);
+  if (!batch) throw new NotFoundError('That import no longer exists.');
+  if (batch.userId !== userId) throw new PermissionError('That is not your import.');
+
   const pending = await db
     .select({ id: importRows.id, rawTitle: importRows.rawTitle, rawYear: importRows.rawYear })
     .from(importRows)
@@ -362,6 +376,14 @@ export type ImportSummary = {
 /** A slice reports enough for the client to keep going and show progress. */
 export type ImportProgress = { remaining: number; done: boolean; summary: ImportSummary };
 
+const VISIBILITIES: readonly Visibility[] = ['public', 'followers', 'private'];
+
+/** The audience saved on a batch, if the member has already picked one. */
+export function batchVisibility(batch: Pick<ImportBatch, 'options'>): Visibility | null {
+  const saved = batch.options?.visibility;
+  return VISIBILITIES.find((option) => option === saved) ?? null;
+}
+
 /**
  * Applies part of a matched batch, and finishes the batch off once the last row
  * lands.
@@ -374,20 +396,23 @@ export type ImportProgress = { remaining: number; done: boolean; summary: Import
  * silent failure is not a design.
  *
  * Running totals live on the batch row rather than in memory, so they survive
- * across slices.
+ * across slices. So does the chosen audience: an import resumed later must not
+ * publish the second half of a diary the member asked to keep private.
  */
 export async function runImport(
   userId: string,
   batchId: string,
-  limit = 60,
+  { visibility: chosen, limit = 60 }: { visibility?: Visibility; limit?: number } = {},
 ): Promise<ImportProgress> {
   const [batch] = await db.select().from(importBatches).where(eq(importBatches.id, batchId)).limit(1);
   if (!batch) throw new NotFoundError('That import no longer exists.');
   if (batch.userId !== userId) throw new PermissionError('That is not your import.');
 
+  const visibility = chosen ?? batchVisibility(batch) ?? (await defaultVisibility(userId));
+
   await db
     .update(importBatches)
-    .set({ status: 'importing', updatedAt: new Date() })
+    .set({ status: 'importing', options: { ...batch.options, visibility }, updatedAt: new Date() })
     .where(eq(importBatches.id, batchId));
 
   // List items are held back for the final step: a list has to be created once,
@@ -475,7 +500,7 @@ export async function runImport(
               liked: payload.liked ?? false,
               reviewText: payload.review ?? null,
               containsSpoilers: payload.containsSpoilers ?? false,
-              visibility: 'public',
+              visibility,
               tags: payload.tags ?? [],
               isRewatch: payload.rewatch ?? false,
               source: 'import',
@@ -619,6 +644,17 @@ export async function runImport(
     .where(eq(importBatches.id, batchId));
 
   return { remaining: 0, done: true, summary: running };
+}
+
+/** What the member chose in Settings for new diary entries. */
+async function defaultVisibility(userId: string): Promise<Visibility> {
+  const [user] = await db
+    .select({ visibility: users.defaultEntryVisibility })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  // An unknown member should never end up with a public diary.
+  return user?.visibility ?? 'private';
 }
 
 export async function getBatch(userId: string, batchId: string) {

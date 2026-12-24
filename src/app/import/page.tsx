@@ -7,7 +7,7 @@ import { Container } from '@/components/ui/primitives';
 import { BRAND } from '@/lib/brand';
 import { internalPath, loginHref, signupHref } from '@/lib/links';
 import { getCurrentUser } from '@/server/auth/session';
-import { getBatch, getLatestBatch } from '@/server/import/letterboxd';
+import { batchVisibility, getBatch, getLatestBatch } from '@/server/import/letterboxd';
 
 export const metadata: Metadata = {
   title: 'Import your Letterboxd history',
@@ -42,43 +42,47 @@ export default async function ImportPage({
     activeId && batchParam ? await getBatch(user.id, activeId).catch(() => null) : null;
 
   return (
-    <ImportWizard
-      returnTo={internalPath(returnTo)}
-      initialBatch={
-        active
-          ? {
-              id: active.batch.id,
-              status: active.batch.status,
-              counts: active.counts,
-              totals: active.batch.totals,
-              rows: active.rows.map(({ row, movie }) => ({
-                id: row.id,
-                kind: row.kind,
-                rawTitle: row.rawTitle,
-                rawYear: row.rawYear,
-                matchStatus: row.matchStatus,
-                confidence: row.matchConfidence,
-                error: row.error,
-                candidates:
-                  (row.candidates as {
-                    providerId: string;
-                    title: string;
-                    year: number | null;
-                    posterPath: string | null;
-                  }[]) ?? [],
-                matched: movie
-                  ? {
-                      title: movie.title,
-                      year: movie.year,
-                      posterPath: movie.posterPath,
-                      slug: movie.slug,
-                    }
-                  : null,
-              })),
-            }
-          : null
-      }
-    />
+    <Container className="py-8 pb-24">
+      <ImportWizard
+        returnTo={internalPath(returnTo)}
+        defaultVisibility={user.defaultEntryVisibility}
+        initialBatch={
+          active
+            ? {
+                id: active.batch.id,
+                status: active.batch.status,
+                counts: active.counts,
+                totals: active.batch.totals,
+                visibility: batchVisibility(active.batch),
+                rows: active.rows.map(({ row, movie }) => ({
+                  id: row.id,
+                  kind: row.kind,
+                  rawTitle: row.rawTitle,
+                  rawYear: row.rawYear,
+                  matchStatus: row.matchStatus,
+                  confidence: row.matchConfidence,
+                  error: row.error,
+                  candidates:
+                    (row.candidates as {
+                      providerId: string;
+                      title: string;
+                      year: number | null;
+                      posterPath: string | null;
+                    }[]) ?? [],
+                  matched: movie
+                    ? {
+                        title: movie.title,
+                        year: movie.year,
+                        posterPath: movie.posterPath,
+                        slug: movie.slug,
+                      }
+                    : null,
+                })),
+              }
+            : null
+        }
+      />
+    </Container>
   );
 }
 

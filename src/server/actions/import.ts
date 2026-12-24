@@ -52,8 +52,8 @@ export async function matchImportSliceAction(
   batchId: string,
 ): Promise<ActionResult<{ remaining: number }>> {
   return actionGuard(async () => {
-    await requireUser();
-    const result = await matchBatch(batchId, 24);
+    const user = await requireUser();
+    const result = await matchBatch(user.id, batchId, 24);
     return result;
   });
 }
@@ -69,12 +69,17 @@ export async function resolveImportRowAction(
   });
 }
 
+const visibilitySchema = z.enum(['public', 'followers', 'private']);
+
 export async function confirmImportAction(
   batchId: string,
+  visibility: z.infer<typeof visibilitySchema>,
 ): Promise<ActionResult<ImportProgress>> {
   return actionGuard(async () => {
     const user = await requireUser();
-    const progress = await runImport(user.id, batchId);
+    const progress = await runImport(user.id, batchId, {
+      visibility: visibilitySchema.parse(visibility),
+    });
     if (!progress.done) return progress;
     const summary = progress.summary;
     await track('import_completed', user.id, { batchId, ...summary });
