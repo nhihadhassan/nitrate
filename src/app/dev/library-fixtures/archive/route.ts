@@ -1,5 +1,5 @@
 import { PassThrough, Readable } from 'node:stream';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { NextResponse } from 'next/server';
 
 import { NITRATE_EXPORT_VERSION, type ExportManifestV1 } from '@/lib/export';
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const fixture = syntheticLibraryState(new URL(request.url).searchParams.get('state') ?? 'normal');
   if (fixture.failed) return NextResponse.json({ error: 'Synthetic export failure' }, { status: 503 });
   const output = new PassThrough();
-  const zip = archiver('zip');
+  const zip = new ZipArchive();
   zip.pipe(output);
   const manifest: ExportManifestV1 = { schemaVersion: NITRATE_EXPORT_VERSION, product: 'Nitrate', generatedAt: new Date(0).toISOString(), userId: 'synthetic-user', username: 'synthetic', files: [{ path: 'nitrate.json', format: 'json', records: fixture.counts.diary, description: 'Synthetic verification payload.' }], privacy: { otherPeoplePrivateDataIncluded: false, clubDiscussionsIncluded: false }, batching: { strategy: 'cursor', batchSize: 250 } };
   zip.append(JSON.stringify({ fixture, schemaVersion: NITRATE_EXPORT_VERSION }, null, 2), { name: 'nitrate.json' });

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { PassThrough, Readable } from 'node:stream';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { and, asc, count, eq, gt, isNull } from 'drizzle-orm';
 
 import { csvRow, NITRATE_EXPORT_VERSION, toLetterboxdRating, type ExportManifestV1 } from '@/lib/export';
@@ -157,7 +157,7 @@ export async function createAccountExport(userId: string): Promise<{ stream: Pas
     recordCount('ownership', userId), recordCount('lists', userId),
   ]);
   const output = new PassThrough();
-  const archive = archiver('zip', { zlib: { level: 6 } });
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   archive.on('error', (error) => output.destroy(error));
   archive.pipe(output);
 
