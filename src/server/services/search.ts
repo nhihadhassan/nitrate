@@ -138,6 +138,7 @@ export async function search(
   return {
     films: await filmRefsFromSummaries(
       films.data.results.filter((f) => !f.adult).slice(0, limit * 2),
+      { save: Boolean(viewer) },
     ),
     people: people.data.results.slice(0, limit),
     users: userRows,

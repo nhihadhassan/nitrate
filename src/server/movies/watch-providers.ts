@@ -70,13 +70,15 @@ async function readCacheRows(keys: string[]): Promise<Map<string, { payload: unk
 export async function getWatchAvailability(
   providerId: string,
   region: string,
+  /** `save: false` for signed-out visitors, so crawlers do not fill the cache table. */
+  { save }: { save: boolean },
 ): Promise<{ data: WatchAvailability | null; degraded: boolean }> {
   const key = availabilityKey(providerId, region);
   const cached = await readCache<WatchAvailability | null>(key);
   if (cached !== undefined) return { data: cached, degraded: false };
 
   const { data, degraded } = await withProvider((p) => p.watchProviders(providerId, region));
-  if (!degraded) await writeCache(key, data, CACHE_TTL_MS);
+  if (save && !degraded) await writeCache(key, data, CACHE_TTL_MS);
   return { data, degraded };
 }
 
@@ -114,7 +116,7 @@ export async function getAvailabilityForMovies(
     const batch = toFetch.slice(i, i + concurrency);
     await Promise.all(
       batch.map(async (movie) => {
-        const { data } = await getWatchAvailability(movie.providerId, region);
+        const { data } = await getWatchAvailability(movie.providerId, region, { save: true });
         result.set(movie.id, data);
       }),
     );

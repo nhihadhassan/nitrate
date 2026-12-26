@@ -24,7 +24,12 @@ import {
   userMovieState,
   users,
 } from '@/server/db/schema';
-import { ensureMoviesFromSummaries, filmRefsFromSummaries, toFilmRef } from '@/server/movies/catalog';
+import {
+  ensureMoviesFromSummaries,
+  filmRefsFromSummaries,
+  toFilmRef,
+  type SaveOptions,
+} from '@/server/movies/catalog';
 import {
   withProvider,
   type ProviderGenre,
@@ -45,14 +50,17 @@ export type EditorialRails = {
   canon: RailFilm[];
   upcoming: RailFilm[];
   genres: ProviderGenre[];
+  /** From the first few trending films; the landing page's hero image. */
+  heroBackdropPath: string | null;
   degraded: boolean;
 };
 
 /**
- * The four provider-sourced rails, ingested into canonical local records in a
- * single pass so every poster links to a real slug rather than a TMDB id.
+ * The four provider-sourced rails. For a member they are ingested into canonical
+ * local records in a single pass, so every poster links to a real slug; signed
+ * out, films we do not hold are linked by provider id and not stored.
  */
-export async function getEditorialRails(): Promise<EditorialRails> {
+export async function getEditorialRails(options: SaveOptions): Promise<EditorialRails> {
   const [trending, nowPlaying, canon, upcoming, genres] = await Promise.all([
     withProvider((p) => p.trending('week')),
     withProvider((p) => p.nowPlaying(1)),
@@ -78,7 +86,7 @@ export async function getEditorialRails(): Promise<EditorialRails> {
   ];
 
   // One ingest for every rail on the page; provider id is the join key.
-  const ingested = await ensureMoviesFromSummaries(groups.flat());
+  const ingested = await ensureMoviesFromSummaries(groups.flat(), options);
   const byProviderId = new Map(ingested.map((movie) => [movie.providerId, toFilmRef(movie)]));
   const pick = (items: ProviderMovieSummary[]): RailFilm[] =>
     items
@@ -94,6 +102,11 @@ export async function getEditorialRails(): Promise<EditorialRails> {
     canon: pick(groups[2]),
     upcoming: pick(groups[3]),
     genres: genres.data,
+    heroBackdropPath:
+      groups[0]
+        .slice(0, 4)
+        .map((item) => ingested.find((movie) => movie.providerId === item.providerId)?.backdropPath)
+        .find((path): path is string => Boolean(path)) ?? null,
     degraded: trending.degraded || canon.degraded,
   };
 }
@@ -253,7 +266,7 @@ export async function getBecauseYouLoved(userId: string, limit = 12): Promise<Ta
   const candidates = usable(detail?.similar ?? []);
   if (!candidates.length) return null;
 
-  const refs = await filmRefsFromSummaries(candidates.slice(0, limit));
+  const refs = await filmRefsFromSummaries(candidates.slice(0, limit), { save: true });
   const seen = await watchedMovieIds(
     userId,
     refs.map((ref) => ref.id),
@@ -416,7 +429,7 @@ export type BrowseParams = {
   page?: number;
 };
 
-export async function browseFilms(params: BrowseParams) {
+export async function browseFilms(params: BrowseParams, options: SaveOptions) {
   const sort = params.sort ?? 'popularity';
   const { data, degraded } = await withProvider((p) =>
     p.discover({
@@ -440,7 +453,7 @@ export async function browseFilms(params: BrowseParams) {
       : results;
 
   return {
-    films: await filmRefsFromSummaries(ordered),
+    films: await filmRefsFromSummaries(ordered, options),
     page: data.page,
     totalPages: data.totalPages,
     degraded,
@@ -449,7 +462,8 @@ export async function browseFilms(params: BrowseParams) {
 
 export async function getExploreRailPage(
   continuation: RailContinuation,
-  excludedIds: Set<string> = new Set(),
+  excludedIds: Set<string>,
+  options: SaveOptions,
 ): Promise<{
   films: RailFilm[];
   continuation?: RailContinuation;
@@ -492,7 +506,7 @@ export async function getExploreRailPage(
     }
   });
   const usableResults = usable(result.data.results).filter((movie) => !excludedIds.has(movie.providerId));
-  const ingested = await ensureMoviesFromSummaries(usableResults);
+  const ingested = await ensureMoviesFromSummaries(usableResults, options);
   const films = ingested
     .map(toFilmRef)
     .filter((film) => !excludedIds.has(film.id));
@@ -520,8 +534,9 @@ async function moduleFromRail(input: {
   subtitle: string;
   continuation: RailContinuation;
   excludedIds: Set<string>;
+  save: boolean;
 }): Promise<ExploreModule | null> {
-  const page = await getExploreRailPage(input.continuation, input.excludedIds);
+  const page = await getExploreRailPage(input.continuation, input.excludedIds, { save: input.save });
   if (page.films.length < 4) return null;
   page.films.forEach((film) => input.excludedIds.add(film.id));
   return {
@@ -573,7 +588,7 @@ export async function getExploreModuleBatch(input: {
   const genre = genres.length ? genres[stableNumber(`${input.cursor.seed}:${batch}`) % genres.length] : null;
   const decade = [2020, 2010, 2000, 1990, 1980, 1970][stableNumber(`${input.cursor.seed}:decade:${batch}`) % 6];
 
-  const recipes: Array<Array<Omit<Parameters<typeof moduleFromRail>[0], 'excludedIds'>>> = [
+  const recipes: Array<Array<Omit<Parameters<typeof moduleFromRail>[0], 'excludedIds' | 'save'>>> = [
     [
       { id: 'continue-popular-2', title: 'Popular now', subtitle: 'More films people keep coming back to.', continuation: { source: 'popular', nextPage: 2 } },
       { id: 'continue-hidden-1', title: 'Hidden gems', subtitle: 'Strongly rated films beyond the usual front row.', continuation: { source: 'hidden-gems', nextPage: 1 } },
@@ -633,7 +648,7 @@ export async function getExploreModuleBatch(input: {
   }
 
   const settledModules = await Promise.all(
-    recipes[batch].map((recipe) => settleExploreModule(recipe, excluded)),
+    recipes[batch].map((recipe) => settleExploreModule({ ...recipe, save: Boolean(input.userId) }, excluded)),
   );
   for (const feedModule of settledModules) {
     if (!feedModule || feedModule.type !== 'poster_rail') continue;

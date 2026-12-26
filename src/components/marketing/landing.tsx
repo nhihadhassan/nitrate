@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/primitives';
 import { BRAND } from '@/lib/brand';
 import { backdropUrl } from '@/lib/images';
-import { moviesByIds } from '@/server/movies/catalog';
 import { getEditorialRails } from '@/server/services/explore';
 
 /**
@@ -21,18 +20,13 @@ import { getEditorialRails } from '@/server/services/explore';
  * invented usernames, ratings or club activity.
  */
 export async function LandingPage() {
-  const rails = await getEditorialRails();
+  const rails = await getEditorialRails({ save: false });
   const heroFilms = rails.trending.slice(0, 10);
   const theirFilms = (rails.canon.length ? rails.canon : rails.trending).slice(0, 6);
   const exampleFilm = rails.canon[0] ?? rails.trending[0] ?? null;
   const wheelFilms = (rails.trending.length >= 4 ? rails.trending : rails.canon).slice(0, 5);
 
-  const backdropCandidateIds = heroFilms.slice(0, 4).map((film) => film.id);
-  const backdropMovies = await moviesByIds(backdropCandidateIds);
-  const backdropPath = backdropCandidateIds
-    .map((id) => backdropMovies.get(id)?.backdropPath)
-    .find((path): path is string => Boolean(path));
-  const heroBackdrop = backdropPath ? backdropUrl(backdropPath, 'lg') : null;
+  const heroBackdrop = rails.heroBackdropPath ? backdropUrl(rails.heroBackdropPath, 'lg') : null;
 
   const wheelSegments: WheelSegment[] = wheelFilms.map((film) => ({
     nominationId: film.id,

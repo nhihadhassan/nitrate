@@ -6,6 +6,7 @@ import { BrowseFilters } from '@/components/film/browse-filters';
 import { Button } from '@/components/ui/button';
 import { Container, EmptyState } from '@/components/ui/primitives';
 import { cn } from '@/lib/utils';
+import { getCurrentUser } from '@/server/auth/session';
 import { browseFilms, getGenres } from '@/server/services/explore';
 
 export const dynamic = 'force-dynamic';
@@ -47,8 +48,12 @@ export default async function FilmsPage({
   const activeDecade = decade ? Number(decade) : undefined;
   const pageNumber = Math.max(1, Number(page) || 1);
 
+  const user = await getCurrentUser();
   const [result, genres] = await Promise.all([
-    browseFilms({ genreId: genre, decade: activeDecade, sort: activeSort, page: pageNumber }),
+    browseFilms(
+      { genreId: genre, decade: activeDecade, sort: activeSort, page: pageNumber },
+      { save: Boolean(user) },
+    ),
     getGenres(),
   ]);
 

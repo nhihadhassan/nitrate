@@ -20,7 +20,7 @@ export default async function OnboardingPage({
 
   const { invite, step } = await searchParams;
   const [rails, suggested, club] = await Promise.all([
-    getEditorialRails(),
+    getEditorialRails({ save: true }),
     getSuggestedUsers(user.id, 8),
     invite ? getClubPreviewByInvite(invite) : Promise.resolve(null),
   ]);

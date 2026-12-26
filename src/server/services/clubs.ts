@@ -3501,7 +3501,7 @@ export async function getThemeMatchedMovies(
     .slice(0, limit * 2)
     .map((entry) => entry.summary);
 
-  const movieRows = await ensureMoviesFromSummaries(ranked);
+  const movieRows = await ensureMoviesFromSummaries(ranked, { save: true });
   return movieRows.filter((movie) => !screenedIds.has(movie.id)).slice(0, limit);
 }
 

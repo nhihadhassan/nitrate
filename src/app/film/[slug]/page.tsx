@@ -19,7 +19,14 @@ import { backdropUrl, posterUrl, profileUrl } from '@/lib/images';
 import { filmHref, personHref, reviewHref, screeningHref, userHref } from '@/lib/links';
 import { formatCount, formatDateOnly, formatRuntime, pluralize, relativeTime, truncate } from '@/lib/utils';
 import { getCurrentUser } from '@/server/auth/session';
-import { ensureMovieDetails, isProviderIdParam, resolveMovie } from '@/server/movies/catalog';
+import {
+  ensureMovieDetails,
+  isProviderIdParam,
+  isUnsavedMovie,
+  previewMovie,
+  resolveMovie,
+} from '@/server/movies/catalog';
+import { CATALOGUE_LIMITS } from '@/server/movies/cleanup';
 import {
   buildHistogram,
   getFilmCredits,
@@ -30,6 +37,8 @@ import {
   getRelatedFilms,
   getViewerClubRatings,
   getViewerClubInterest,
+  toFilmCredits,
+  toFilmGenres,
 } from '@/server/services/film-page';
 import { getUserMovieState } from '@/server/services/films';
 import { resolveWatchRegion } from '@/server/services/region';
@@ -48,7 +57,9 @@ type Params = { params: Promise<{ slug: string }> };
  * its document with the title "Film not found" and only then redirected — which
  * is what every shared link and every crawler saw.
  */
-const resolve = cache(async (param: string) => resolveMovie(param));
+const resolve = cache(async (param: string) =>
+  resolveMovie(param, { save: Boolean(await getCurrentUser()) }),
+);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
@@ -62,7 +73,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       ? truncate(movie.overview, 200)
       : `See details, reviews and film activity for ${title} on Reel Talk.`,
     alternates: { canonical: filmHref(movie) },
-    robots: movie.adult ? { index: false, follow: false } : undefined,
+    // A film we do not hold, too obscure for the sitemap, is not worth indexing.
+    robots: movie.adult
+      ? { index: false, follow: false }
+      : isUnsavedMovie(movie) && movie.providerVoteCount < CATALOGUE_LIMITS.sitemapVotes
+        ? { index: false, follow: true }
+        : undefined,
     openGraph: {
       title,
       description: movie.overview ?? undefined,
@@ -88,13 +104,21 @@ export default async function FilmPage({ params }: Params) {
   // The product itself only ever emits slugs — see `src/lib/links.ts`.
   if (isProviderIdParam(slug) && resolved.slug !== slug) redirect(filmHref(resolved));
 
-  // Hydrate credits on first view; a warm film short-circuits immediately.
-  const { movie, degraded } = await ensureMovieDetails(resolved.providerId).catch(() => ({
-    movie: resolved,
-    degraded: true,
-  }));
-
   const viewer = await getCurrentUser();
+
+  // A member's first view stores the credits; a warm film short-circuits. Signed
+  // out nothing is stored, so a film without them is shown from the provider.
+  const preview =
+    !viewer && !resolved.detailsFetchedAt
+      ? await previewMovie(resolved).catch(() => null)
+      : null;
+  const { movie, degraded } = viewer
+    ? await ensureMovieDetails(resolved.providerId).catch(() => ({
+        movie: resolved,
+        degraded: true,
+      }))
+    : (preview ?? { movie: resolved, degraded: false });
+
   const viewerRef = viewer ? { id: viewer.id, role: viewer.role } : null;
   const region = await resolveWatchRegion(viewer?.watchRegion);
 
@@ -112,16 +136,16 @@ export default async function FilmPage({ params }: Params) {
     suppressedMovieIds,
     ownedCopies,
   ] = await Promise.all([
-    getFilmCredits(movie.id),
-    getFilmGenres(movie.id),
+    preview ? toFilmCredits(preview.credits) : getFilmCredits(movie.id),
+    preview ? toFilmGenres(preview.genres) : getFilmGenres(movie.id),
     getFriendContext(viewer?.id ?? null, movie.id),
     getViewerClubRatings(viewer?.id ?? null, movie.id),
     getViewerClubInterest(viewer?.id ?? null, movie.id),
     getFilmReviews(movie.id, viewerRef, { limit: 5 }),
     getListsContaining(movie.id, viewerRef, 4),
-    getRelatedFilms(movie, 12),
+    preview ? preview.related : getRelatedFilms(movie, 12),
     viewer ? getUserMovieState(viewer.id, movie.id) : Promise.resolve(null),
-    getWatchAvailability(movie.providerId, region).then((r) => r.data),
+    getWatchAvailability(movie.providerId, region, { save: Boolean(viewer) }).then((r) => r.data),
     viewer ? getSuppressedRecommendationIds(viewer.id, 'movie') : Promise.resolve(new Set<string>()),
     viewer ? getOwnershipForMovie(viewer.id, movie.id) : Promise.resolve([]),
   ]);

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, eq, sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { and, eq, inArray, sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { db } from '@/server/db';
 import {
@@ -77,7 +77,12 @@ import {
   viewerHasSeenScreeningFilm,
 } from '@/server/services/clubs';
 import { flushEmailQueue } from '@/server/email/queue';
-import { resolveMovie } from '@/server/movies/catalog';
+import {
+  ensureMoviesFromSummaries,
+  isUnsavedMovie,
+  previewMovie,
+  resolveMovie,
+} from '@/server/movies/catalog';
 import { pruneCatalogue } from '@/server/movies/cleanup';
 import { matchBatch, runImport } from '@/server/import/letterboxd';
 import { wheelWinnerEmail } from '@/server/email/templates';
@@ -1258,7 +1263,7 @@ suite('nitrate integration', () => {
     await db
       .insert(recommendationFeedback)
       .values({ userId: alex.id, targetType: 'movie', targetId: hidden.id, kind: 'hide' });
-    await resolveMovie(seen.slug);
+    await resolveMovie(seen.slug, { save: true });
 
     const old = new Date(Date.now() - 5 * 86_400_000);
     const [orphan, kept, followed, muted] = await db
@@ -1512,4 +1517,87 @@ suite('nitrate integration', () => {
     expect(posts).toHaveLength(1);
     expect(JSON.stringify(posts)).not.toContain('secret words');
   }, 60_000);
+});
+
+suite('signed-out visits', () => {
+  // Ids far above anything TMDB or the other fixtures use.
+  const base = 900_000_000 + Math.floor(Math.random() * 1_000_000) * 10;
+  const film = (id: number) => ({
+    id,
+    title: `Crawled ${id}`,
+    release_date: '2001-01-01',
+    vote_count: 5,
+  });
+
+  beforeAll(() => {
+    vi.stubEnv('MOVIE_PROVIDER', 'tmdb');
+    vi.stubEnv('TMDB_API_KEY', 'test-key');
+    vi.stubGlobal('fetch', async (input: URL) => {
+      const id = Number(/\/movie\/(\d+)$/.exec(input.pathname)?.[1]);
+      return Response.json({
+        ...film(id),
+        runtime: 90,
+        genres: [{ id: 18, name: 'Drama' }],
+        credits: { cast: [{ id: id + 1, name: 'Somebody' }], crew: [] },
+        recommendations: { results: [film(id + 2)] },
+      });
+    });
+  });
+
+  afterAll(async () => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    await db.delete(movies).where(inArray(movies.providerId, [String(base), String(base + 2)]));
+    await db.delete(people).where(eq(people.providerId, String(base + 1)));
+  });
+
+  const catalogueSize = async () => {
+    const [films] = await db.select({ n: sql<number>`count(*)::int` }).from(movies);
+    const [cast] = await db.select({ n: sql<number>`count(*)::int` }).from(people);
+    return { films: films.n, people: cast.n };
+  };
+
+  it('shows films without storing them', async () => {
+    const before = await catalogueSize();
+
+    const visited = await resolveMovie(String(base), { save: false });
+    expect(visited).toMatchObject({ title: `Crawled ${base}`, runtime: 90 });
+    expect(visited!.slug).toBe(String(base));
+    expect(isUnsavedMovie(visited!)).toBe(true);
+
+    const preview = await previewMovie(visited!);
+    expect(preview.credits.map((c) => c.name)).toEqual(['Somebody']);
+    expect(preview.related.map((f) => f.slug)).toEqual([String(base + 2)]);
+
+    const [rail] = await ensureMoviesFromSummaries(
+      [
+        {
+          providerId: String(base + 2),
+          title: 'Rail film',
+          year: 2001,
+          releaseDate: '2001-01-01',
+          posterPath: null,
+          backdropPath: null,
+          overview: null,
+          popularity: 1,
+          voteAverage: 0,
+          voteCount: 0,
+          adult: false,
+        },
+      ],
+      { save: false },
+    );
+    expect(isUnsavedMovie(rail)).toBe(true);
+    expect(await catalogueSize()).toEqual(before);
+  });
+
+  it('still stores a film a member opens', async () => {
+    const saved = await resolveMovie(String(base), { save: true });
+    expect(isUnsavedMovie(saved!)).toBe(false);
+    expect(saved!.detailsFetchedAt).toBeInstanceOf(Date);
+
+    // Signed-out visitors then get the stored page under its real slug.
+    const after = await resolveMovie(String(base), { save: false });
+    expect(after!.id).toBe(saved!.id);
+  });
 });
