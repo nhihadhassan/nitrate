@@ -103,6 +103,59 @@ function summaryRefreshSet() {
 }
 
 /**
+ * Whether a lookup may add to the catalogue. Pass `true` only for a signed-in
+ * member: crawlers walk film, person and browse pages without end, and saving
+ * what they are shown grows the database without limit. Required, so that a new
+ * caller has to decide.
+ */
+export type SaveOptions = { save: boolean };
+
+const UNSAVED_ID_PREFIX = '00000000-0000-4000-8000-';
+
+export function isUnsavedMovie(movie: Pick<Movie, 'id'>): boolean {
+  return movie.id.startsWith(UNSAVED_ID_PREFIX);
+}
+
+/**
+ * A film we show without storing. Its slug is the provider id, so the link
+ * resolves, and a member who follows it saves the film and lands on the real
+ * slug. The id is a valid uuid that matches no row, so queries for reviews,
+ * credits and the like simply come back empty.
+ */
+function unsavedMovie(summary: ProviderMovieSummary): Movie {
+  return {
+    ...movieValues(summary, providerName(), summary.providerId),
+    id: UNSAVED_ID_PREFIX + summary.providerId.padStart(12, '0').slice(-12),
+    runtime: null,
+    tagline: null,
+    imdbId: null,
+    originalLanguage: null,
+    releaseStatus: null,
+    ratingCount: 0,
+    ratingSum: 0,
+    ratingHistogram: {},
+    watchCount: 0,
+    likeCount: 0,
+    logCount: 0,
+    watchlistCount: 0,
+    detailsFetchedAt: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+}
+
+/** The fields of a film that only its full provider record carries. */
+function detailValues(detail: ProviderMovieDetail) {
+  return {
+    runtime: detail.runtime,
+    tagline: detail.tagline,
+    imdbId: detail.imdbId,
+    originalLanguage: detail.originalLanguage,
+    releaseStatus: detail.status,
+  };
+}
+
+/**
  * Persists a provider summary as a canonical local film. Idempotent: repeated
  * calls refresh the volatile fields and leave local aggregates alone.
  */
@@ -136,9 +189,13 @@ export async function upsertMovieFromSummary(
  *
  * Only summary fields are written — credits and runtime still hydrate lazily on
  * the film page, so a rail costs one insert and no provider calls.
+ *
+ * With `save: false` nothing is added: films we already hold come back as
+ * usual and the rest as unsaved stand-ins, in the same order.
  */
 export async function ensureMoviesFromSummaries(
   summaries: ProviderMovieSummary[],
+  { save }: SaveOptions,
 ): Promise<Movie[]> {
   const wanted = dedupeBy(
     summaries.filter((summary) => summary.providerId),
@@ -165,6 +222,12 @@ export async function ensureMoviesFromSummaries(
   await markFilmsSeen(existing);
 
   const missing = wanted.filter((summary) => !byProviderId.has(summary.providerId));
+
+  if (!save) {
+    return wanted.map(
+      (summary) => byProviderId.get(summary.providerId) ?? unsavedMovie(summary),
+    );
+  }
 
   if (missing.length) {
     const bases = missing.map((summary) => movieSlugBase(summary.title, summary.year) || 'film');
@@ -234,8 +297,9 @@ export function toFilmRef(movie: Movie): FilmRef {
 /** Provider results, canonicalised and ready to render. */
 export async function filmRefsFromSummaries(
   summaries: ProviderMovieSummary[],
+  options: SaveOptions,
 ): Promise<FilmRef[]> {
-  const rows = await ensureMoviesFromSummaries(summaries);
+  const rows = await ensureMoviesFromSummaries(summaries, options);
   return rows.map(toFilmRef);
 }
 
@@ -250,7 +314,31 @@ async function upsertGenres(list: { providerId: string; name: string }[], tx: Db
 }
 
 /**
- * Fetches full details (credits, genres, runtime) and stores them. Safe to call
+ * A film page's full details, straight from the provider and never stored: what
+ * a signed-out visitor sees for a film no member has opened yet.
+ */
+export async function previewMovie(movie: Movie) {
+  const { data: detail, degraded } = await withProvider((provider) =>
+    provider.getMovie(movie.providerId),
+  );
+  if (!detail) return { movie, degraded, genres: [], credits: [], related: [] as FilmRef[] };
+
+  const related = await ensureMoviesFromSummaries(
+    detail.similar.filter((film) => !film.adult),
+    { save: false },
+  );
+  return {
+    movie: { ...movie, ...detailValues(detail) },
+    degraded,
+    genres: detail.genres,
+    credits: detail.credits,
+    related: related.map(toFilmRef),
+  };
+}
+
+/**
+ * Fetches full details (credits, genres, runtime) and stores them. Call it for
+ * signed-in members only; signed-out pages use `previewMovie`. Safe to call
  * on every film page view — it short-circuits when the local copy is fresh.
  */
 export async function ensureMovieDetails(
@@ -277,11 +365,7 @@ export async function ensureMovieDetails(
     await tx
       .update(movies)
       .set({
-        runtime: detail.runtime,
-        tagline: detail.tagline,
-        imdbId: detail.imdbId,
-        originalLanguage: detail.originalLanguage,
-        releaseStatus: detail.status,
+        ...detailValues(detail),
         detailsFetchedAt: new Date(),
         updatedAt: new Date(),
       })
@@ -409,8 +493,13 @@ export function isProviderIdParam(param: string): boolean {
  *
  * Returns `null` rather than throwing when the film genuinely does not exist,
  * so callers can render a 404 instead of an error boundary.
+ *
+ * With `save: false`, a provider id we do not hold yields an unsaved film.
  */
-export async function resolveMovie(slugOrProviderId: string): Promise<Movie | null> {
+export async function resolveMovie(
+  slugOrProviderId: string,
+  { save }: SaveOptions,
+): Promise<Movie | null> {
   const bySlug = await findMovieBySlug(slugOrProviderId);
   if (bySlug) {
     await markFilmsSeen([bySlug]);
@@ -421,6 +510,11 @@ export async function resolveMovie(slugOrProviderId: string): Promise<Movie | nu
 
   const byProvider = await findMovieByProviderId(slugOrProviderId);
   if (byProvider) return byProvider;
+
+  if (!save) {
+    const { data } = await withProvider((provider) => provider.getMovie(slugOrProviderId));
+    return data ? { ...unsavedMovie(data), ...detailValues(data) } : null;
+  }
 
   try {
     const { movie } = await ensureMovieDetails(slugOrProviderId);

@@ -56,7 +56,7 @@ export default async function ExplorePage() {
     lists,
     suppressedMovieIds,
   ] = await Promise.all([
-    getEditorialRails(),
+    getEditorialRails({ save: Boolean(user) }),
     user ? getFriendsAreWatching(user.id, 20) : Promise.resolve([]),
     user ? getFriendsLoved(user.id, 20) : Promise.resolve([]),
     user ? getBecauseYouLoved(user.id, 20) : Promise.resolve(null),

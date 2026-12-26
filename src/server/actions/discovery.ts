@@ -66,8 +66,8 @@ export async function loadExploreRailAction(input: {
   return actionGuard(async () => {
     const continuation = railContinuationSchema.parse(input.continuation) as RailContinuation;
     const excludedMovieIds = excludedIdsSchema.parse(normalizeExploreIds(input.excludedMovieIds));
-    const page = await getExploreRailPage(continuation, new Set(excludedMovieIds));
     const user = await getCurrentUser();
+    const page = await getExploreRailPage(continuation, new Set(excludedMovieIds), { save: Boolean(user) });
     const [feedModule] = await markOwned([{
       id: 'rail-page',
       type: 'poster_rail',

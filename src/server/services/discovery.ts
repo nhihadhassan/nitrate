@@ -588,7 +588,7 @@ export async function getKnownUpcomingWork(userId: string) {
     const summaries = (result.data?.knownFor ?? [])
       .filter((movie) => movie.releaseDate && movie.releaseDate >= today && !movie.adult)
       .slice(0, 6);
-    const saved = await ensureMoviesFromSummaries(summaries);
+    const saved = await ensureMoviesFromSummaries(summaries, { save: true });
     return saved.map((movie) => ({ film: toFilmRef(movie), releaseDate: movie.releaseDate, person }));
   }));
   return rows.flat().sort((a, b) => (a.releaseDate ?? '').localeCompare(b.releaseDate ?? '')).slice(0, 24);

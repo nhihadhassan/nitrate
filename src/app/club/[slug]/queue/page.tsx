@@ -36,7 +36,7 @@ export default async function ClubQueuePage({ params }: { params: Promise<{ slug
     getClubQueue(club.id, 100),
     getActiveRound(club.id),
     getClubIntelligence(club.id),
-    getEditorialRails(),
+    getEditorialRails({ save: true }),
   ]);
   const roundPicks = round?.status === 'nominations_open'
     ? await getRoundNominations(round.id, user!.id)

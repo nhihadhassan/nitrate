@@ -44,10 +44,12 @@ export default async function PersonPage({ params }: Params) {
   // Filmographies link like everything else: canonical slugs, resolved once.
   const filmography = await filmRefsFromSummaries(
     (person.knownFor ?? []).filter((film) => !film.adult),
+    { save: Boolean(user) },
   );
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = await filmRefsFromSummaries(
     (person.knownFor ?? []).filter((film) => !film.adult && film.releaseDate && film.releaseDate >= today),
+    { save: Boolean(user) },
   );
   const followed = user ? await getPersonFollowState(user.id, id) : false;
 

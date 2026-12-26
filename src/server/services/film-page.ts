@@ -22,6 +22,8 @@ import {
   type Movie,
 } from '@/server/db/schema';
 import { toFilmRef } from '@/server/movies/catalog';
+import type { ProviderCredit, ProviderGenre } from '@/server/movies/provider';
+import { slugify } from '@/lib/utils';
 import { viewableSql, type Viewer } from '@/server/privacy';
 
 export type FilmCredits = {
@@ -48,6 +50,22 @@ export async function getFilmCredits(movieId: string): Promise<FilmCredits> {
     .where(eq(credits.movieId, movieId))
     .orderBy(credits.sortOrder);
 
+  return groupCredits(rows);
+}
+
+type CreditRow = {
+  personId: string;
+  name: string;
+  slug: string;
+  providerId: string;
+  profilePath: string | null;
+  kind: 'cast' | 'crew';
+  job: string | null;
+  character: string | null;
+};
+
+/** Expects rows already in billing order. */
+function groupCredits(rows: CreditRow[]): FilmCredits {
   return {
     directors: rows
       .filter((r) => r.kind === 'crew' && r.job === 'Director')
@@ -67,6 +85,34 @@ export async function getFilmCredits(movieId: string): Promise<FilmCredits> {
       .filter((r) => r.kind === 'crew' && r.job !== 'Director')
       .map((r) => ({ id: r.personId, name: r.name, slug: r.slug, providerId: r.providerId, job: r.job })),
   };
+}
+
+/** Credits from the provider, for a film page that stores nothing. */
+export function toFilmCredits(list: ProviderCredit[]): FilmCredits {
+  return groupCredits(
+    [...list]
+      .sort((a, b) => a.order - b.order)
+      .map((credit) => ({
+        // Distinct per person and job, as the page keys its lists by id.
+        personId: `${credit.personProviderId}:${credit.job ?? credit.kind}`,
+        name: credit.name,
+        slug: slugify(credit.name),
+        providerId: credit.personProviderId,
+        profilePath: credit.profilePath,
+        kind: credit.kind,
+        job: credit.job ?? null,
+        character: credit.character ?? null,
+      })),
+  );
+}
+
+export function toFilmGenres(list: ProviderGenre[]) {
+  return list.map((genre) => ({
+    id: genre.providerId,
+    name: genre.name,
+    slug: slugify(genre.name),
+    providerId: genre.providerId,
+  }));
 }
 
 export async function getFilmGenres(movieId: string) {
