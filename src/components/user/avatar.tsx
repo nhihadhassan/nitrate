@@ -50,7 +50,7 @@ export function Avatar({
       }
     >
       {src ? (
-        <Image src={src} alt="" width={PIXELS[size]} height={PIXELS[size]} className="h-full w-full object-cover" />
+        <Image src={src} alt="" width={PIXELS[size]} height={PIXELS[size]} className="h-full w-full object-cover" unoptimized />
       ) : (
         <span aria-hidden>{initialsOf(user.displayName || user.username)}</span>
       )}
