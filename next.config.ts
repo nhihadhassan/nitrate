@@ -4,13 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: 'image.tmdb.org', pathname: '/t/p/**' },
-    ],
+    // Artwork comes straight from TMDB's CDN; Vercel's optimizer is not used.
+    loader: 'custom',
+    loaderFile: './src/lib/image-loader.ts',
     // Poster aspect ratios we actually render, so Next generates a tight set.
     deviceSizes: [340, 480, 640, 828, 1080, 1280, 1920],
     imageSizes: [64, 92, 120, 154, 185, 230, 300],
-    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   experimental: {
     // Server Actions receive image uploads (already downscaled client-side).
